@@ -110,7 +110,8 @@ pnpm photos           # assets/ originals → compressed WebP in public/photos +
 │   │   │   ├── contact/page.tsx
 │   │   │   ├── events/page.tsx           # Events by CAD
 │   │   │   ├── privacy/page.tsx
-│   │   │   └── terms/page.tsx
+│   │   │   ├── terms/page.tsx
+│   │   │   └── cancellation-policy/page.tsx  # full policy; admin CANCELLATION_POLICY = short summary
 │   │   ├── admin/                        # protected
 │   │   │   ├── page.tsx                  # dashboard
 │   │   │   ├── bookings/ quotes/ packages/ pricing/

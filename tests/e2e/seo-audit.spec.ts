@@ -24,6 +24,7 @@ const PAGES = [
   "/contact",
   "/privacy",
   "/terms",
+  "/cancellation-policy",
 ];
 
 /** A head tag's content, or null when the tag is absent (no waiting). */

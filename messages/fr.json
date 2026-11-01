@@ -90,7 +90,8 @@
     "getQuote": "Obtenir un devis",
     "bookDate": "Réserver une date",
     "privacy": "Confidentialité",
-    "terms": "Conditions"
+    "terms": "Conditions",
+    "cancellation": "Annulation"
   },
   "Footer": {
     "tagline": "Capturer des moments, créer des liens, bâtir des souvenirs.",
@@ -159,6 +160,7 @@
     "faqs": "Questions fréquentes",
     "terms": "Conditions de réservation",
     "deposit": "Un acompte de {percent} % confirme votre date.",
+    "cancellationLink": "Lire notre politique d’annulation complète",
     "seePortfolio": "Voir {category} dans notre portfolio",
     "ctaTitle": "Faites-en <accent>le vôtre</accent>",
     "ctaBody": "Ajustez les heures, les photographes et les options pour voir votre prix instantanément.",
@@ -386,10 +388,12 @@
   "Legal": {
     "privacyTitle": "Politique de confidentialité",
     "privacyDescription": "Comment CAD Studio Photography recueille, utilise et protège vos renseignements personnels en vertu de la LPRPDE, de la Loi 25 du Québec et de la LCAP.",
-    "termsTitle": "Conditions d’utilisation",
+    "termsTitle": "Conditions générales",
     "termsDescription": "Conditions d’utilisation du site CAD Studio Photography et de réservation de nos services de photographie.",
     "lastUpdated": "Dernière mise à jour : {date}",
     "draftNotice": "Ébauche — cette page est en attente d’une révision juridique et peut changer avant le lancement.",
+    "cancellationTitle": "Politique d’annulation",
+    "cancellationDescription": "Fonctionnement des annulations, des reports, des acomptes et des remboursements lorsque vous réservez CAD Studio Photography.",
     "eyebrow": "Juridique"
   },
   "Portfolio": {
@@ -647,7 +651,7 @@
     "payBankHint": "Nous vous enverrons les coordonnées bancaires par courriel.",
     "payCash": "Comptant",
     "payCashHint": "Convenez d’un moment pour payer en personne.",
-    "consentTerms": "J’accepte les <terms>conditions d’utilisation</terms>.",
+    "consentTerms": "J’accepte les <terms>conditions générales</terms> et la <cancellation>politique d’annulation</cancellation>.",
     "consentPrivacy": "J’ai lu la <privacy>politique de confidentialité</privacy> et j’accepte que CAD Studio Photography utilise mes renseignements pour gérer cette réservation.",
     "marketing": "Envoyez-moi à l’occasion des nouvelles et des offres de CAD Studio Photography (facultatif). Vous pouvez vous désabonner en tout temps.",
     "reviewTitle": "Vérifiez votre réservation",

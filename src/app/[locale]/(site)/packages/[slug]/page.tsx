@@ -299,17 +299,21 @@ export default async function PackageDetailPage({ params }: Props) {
             </div>
           </div>
 
-          {(terms.depositPct !== null || policy) && (
-            <section aria-labelledby="terms-title" className="mt-6 rounded-xl border p-7 text-sm">
-              <h2 id="terms-title" className="text-xl">
-                {t("PackageDetail.terms")}
-              </h2>
-              {terms.depositPct !== null && (
-                <p className="mt-3">{t("PackageDetail.deposit", { percent: terms.depositPct })}</p>
-              )}
-              {policy && <p className="text-muted-foreground mt-3">{policy}</p>}
-            </section>
-          )}
+          <section aria-labelledby="terms-title" className="mt-6 rounded-xl border p-7 text-sm">
+            <h2 id="terms-title" className="text-xl">
+              {t("PackageDetail.terms")}
+            </h2>
+            {terms.depositPct !== null && (
+              <p className="mt-3">{t("PackageDetail.deposit", { percent: terms.depositPct })}</p>
+            )}
+            {policy && <p className="text-muted-foreground mt-3">{policy}</p>}
+            <Link
+              href="/cancellation-policy"
+              className="text-gold-text mt-3 inline-block underline underline-offset-4"
+            >
+              {t("PackageDetail.cancellationLink")}
+            </Link>
+          </section>
         </aside>
       </div>
 

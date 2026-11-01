@@ -28,6 +28,12 @@ const components: Components = {
   strong: ({ children }) => <strong className="text-foreground font-semibold">{children}</strong>,
 };
 
+const TITLE_KEYS = {
+  privacy: "privacyTitle",
+  terms: "termsTitle",
+  cancellation: "cancellationTitle",
+} as const satisfies Record<LegalDocument, string>;
+
 type Props = { doc: LegalDocument; locale: Locale };
 
 /** Renders a legal Markdown document. Raw HTML (incl. TODO comments) is never rendered. */
@@ -44,7 +50,7 @@ export async function LegalPage({ doc, locale }: Props) {
         {t("eyebrow")}
       </p>
       <span aria-hidden className="bg-gold-gradient mt-3 block h-px w-12" />
-      <h1 className="mt-4 text-5xl">{t(doc === "privacy" ? "privacyTitle" : "termsTitle")}</h1>
+      <h1 className="mt-4 text-5xl">{t(TITLE_KEYS[doc])}</h1>
       <p className="text-muted-foreground mt-3 text-sm">{t("lastUpdated", { date: updated })}</p>
 
       {shouldShowLegalDraftNotice() && (

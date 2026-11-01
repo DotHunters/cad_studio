@@ -35,6 +35,7 @@ const PUBLIC_PAGES = [
   "/en/contact",
   "/en/privacy",
   "/en/terms",
+  "/en/cancellation-policy",
   "/en/does-not-exist",
   "/fr",
   "/fr/quote",

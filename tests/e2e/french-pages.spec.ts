@@ -34,6 +34,7 @@ const PAGES = [
   "/fr/contact",
   "/fr/privacy",
   "/fr/terms",
+  "/fr/cancellation-policy",
   "/fr/does-not-exist",
 ];
 

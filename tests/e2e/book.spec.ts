@@ -24,7 +24,7 @@ async function fillContact(page: Page, email: string) {
   await page.getByLabel("Name", { exact: true }).fill("Booking Tester");
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel(/Bank transfer/).check();
-  await page.getByRole("checkbox", { name: /I agree to the terms of service/ }).check();
+  await page.getByRole("checkbox", { name: /I agree to the terms and conditions/ }).check();
   await page.getByRole("checkbox", { name: /I've read the privacy policy/ }).check();
 }
 

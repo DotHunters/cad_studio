@@ -18,13 +18,22 @@ test.describe("legal pages", () => {
 
   test("terms page renders in French", async ({ page }) => {
     await page.goto("/fr/terms");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Conditions d’utilisation");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Conditions générales");
     await expect(page.getByText(/Dernière mise à jour/)).toBeVisible();
+  });
+
+  test("cancellation policy renders without TODO markers", async ({ page }) => {
+    await page.goto("/en/cancellation-policy");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cancellation policy");
+    await expect(page.getByRole("heading", { name: "If you cancel" })).toBeVisible();
+    await expect(page.getByText(/TODO/)).toHaveCount(0);
   });
 
   test("footer links reach both pages", async ({ page }) => {
     await page.goto("/en");
     await page.getByRole("contentinfo").getByRole("link", { name: "Terms" }).click();
     await expect(page).toHaveURL(/\/en\/terms$/);
+    await page.getByRole("contentinfo").getByRole("link", { name: "Cancellation" }).click();
+    await expect(page).toHaveURL(/\/en\/cancellation-policy$/);
   });
 });
