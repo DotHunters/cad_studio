@@ -14,8 +14,8 @@ export function parseTags(value: string | undefined): string[] {
 }
 
 /**
- * Admin image details (AGENTS.md §6.4, §9). An image can only be shown in the gallery or on
- * a case study once the admin confirms the client agreed to publish it.
+ * Admin image details (AGENTS.md §6.4, §9). An image can only be shown in the gallery, on a
+ * case study or on a package once the admin confirms the client agreed to publish it.
  */
 export const imageFormSchema = z
   .object({
@@ -37,15 +37,17 @@ export const imageFormSchema = z
     inGallery: checkbox,
     sortOrder: integer(0, 10_000),
     projectId: optionalText(40),
+    packageId: optionalText(40),
     isCover: checkbox,
     consentToPublish: checkbox,
   })
   .superRefine((image, ctx) => {
-    if (!image.consentToPublish && (image.inGallery || image.projectId)) {
+    if (!image.consentToPublish && (image.inGallery || image.projectId || image.packageId)) {
       ctx.addIssue({
         code: "custom",
         path: ["consentToPublish"],
-        message: "Confirm the client agreed before showing this image in the gallery or a project.",
+        message:
+          "Confirm the client agreed before showing this image in the gallery, a project or a package.",
       });
     }
     if (image.isCover && !image.projectId) {

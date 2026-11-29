@@ -2,6 +2,7 @@
  * Site-wide constants (AGENTS.md §4, §8.3). Anything not confirmed by the owner is
  * marked TODO(owner) — see docs/loop/OPEN_QUESTIONS.md.
  */
+import { resolveSiteUrl } from "../lib/site-url";
 
 const DEFAULT_TIMEZONE = "America/Toronto";
 
@@ -20,8 +21,13 @@ export const siteConfig = {
   tagline: "Collection Art Design",
   // Owner-supplied About copy (2026-10): established in Sri Lanka in 2014.
   foundedYear: 2014,
-  // TODO(owner): real domain (Q6). `.example` is reserved and non-routable.
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://cadstudio.example",
+  // Set NEXT_PUBLIC_SITE_URL to the real domain; local builds use a `.example` placeholder.
+  // Each variable is named in full so Next can inline it into browser code.
+  url: resolveSiteUrl({
+    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+    VERCEL_ENV: process.env.VERCEL_ENV,
+    VERCEL_PROJECT_PRODUCTION_URL: process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  }),
   owner: {
     name: "I. Rukshan",
     role: "Founder & Lead Photographer",

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { LibraryImageUploader } from "@/components/admin/library-image-uploader";
 import { StoredImage } from "@/components/site/stored-image";
 import { requireAdminPage } from "@/server/auth/guards";
-import { listImagesForAdmin } from "@/server/queries/admin-images";
+import { listImagesForAdmin, packageOptions } from "@/server/queries/admin-images";
+import { adminCategoryOptions } from "@/server/queries/admin-packages";
 
 export const metadata: Metadata = { title: "Images" };
 
@@ -11,15 +13,20 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 export default async function AdminGalleryPage({ searchParams }: Props) {
   await requireAdminPage("ADMIN");
-  const [{ saved }, images] = await Promise.all([searchParams, listImagesForAdmin()]);
+  const [{ saved }, images, categories, packages] = await Promise.all([
+    searchParams,
+    listImagesForAdmin(),
+    adminCategoryOptions(),
+    packageOptions(),
+  ]);
   const missingConsent = images.filter((image) => !image.consentToPublish).length;
 
   return (
     <>
       <h1 className="font-heading text-4xl">Images</h1>
       <p className="text-muted-foreground mt-1 text-sm">
-        Gallery and case-study photos. Only images with client consent are shown on the website.
-        Uploading arrives once the Cloudinary account is connected.
+        Gallery, case-study and package images. Only images with client consent are shown on the
+        website.
       </p>
 
       {typeof saved === "string" && (
@@ -36,6 +43,17 @@ export default async function AdminGalleryPage({ searchParams }: Props) {
           is confirmed.
         </p>
       )}
+
+      <section aria-labelledby="upload-images-title" className="mt-8 max-w-3xl">
+        <h2 id="upload-images-title" className="font-heading mb-3 text-2xl">
+          Upload images
+        </h2>
+        <LibraryImageUploader
+          categories={categories}
+          packages={packages}
+          enabled={Boolean(process.env.BLOB_READ_WRITE_TOKEN)}
+        />
+      </section>
 
       {images.length === 0 ? (
         <p className="text-muted-foreground mt-8">No images yet.</p>
@@ -61,7 +79,8 @@ export default async function AdminGalleryPage({ searchParams }: Props) {
                 </Link>
                 <p className="text-muted-foreground text-xs">
                   {image.project ? image.project.title : "No project"}
-                  {image.project?.coverId === image.id && " · Cover"} · Order {image.sortOrder}
+                  {image.project?.coverId === image.id && " · Cover"}
+                  {image.package && ` · Package: ${image.package.name}`} · Order {image.sortOrder}
                 </p>
                 <p className="flex flex-wrap gap-1.5 text-xs">
                   {image.isSample && <span className="bg-muted rounded px-1.5 py-0.5">Sample</span>}

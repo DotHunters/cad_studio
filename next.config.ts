@@ -1,9 +1,14 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
+import { resolveSiteUrl } from "./src/lib/site-url";
+
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
+  // Resolved once per build and inlined into server and browser code. On Vercel production
+  // this never yields the placeholder domain (src/lib/site-url.ts).
+  env: { NEXT_PUBLIC_SITE_URL: resolveSiteUrl(process.env) },
   // e2e builds go to their own folder so they never clobber a running `pnpm dev`.
   distDir: process.env.NEXT_DIST_DIR || ".next",
   // Always render <title>/<meta> in the initial <head> (SEO, task 8.3). By default Next 15

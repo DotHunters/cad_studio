@@ -178,7 +178,8 @@ pnpm photos           # assets/ originals → compressed WebP in public/photos +
 ### 6.2 Packages `/packages`, `/packages/[slug]`
 - Filter tabs by category.
 - Each card: name, category, "from $X CAD", hours included, photographers included, key inclusions, CTA buttons **Customize quote** (prefills quote form) and **Book**.
-- Detail page: full inclusions/exclusions, deliverables (no. of edited images, turnaround, online gallery, prints/album), sample images, FAQs, add-ons available, terms summary.
+- Detail page: full inclusions/exclusions, deliverables (no. of edited images, turnaround, online gallery, prints/album), package images, FAQs, add-ons available, terms summary.
+- Package images (`Image.packageId`, consented only): shown near the top, uncropped; the first one is the **poster** (full width) and the page's link-preview picture, served fitted into 1200×630 by `/og/packages/<slug>/<imageId>.jpg`. `/seasonal` shares the first live offer's poster. Admins upload or attach them on the package's edit page or in Admin → Images (direct upload, no project needed; "Show in the gallery" is off by default).
 - Packages are DB-driven (admin-editable). No hardcoded prices in components.
 
 ### 6.3 Portfolio `/portfolio`, `/portfolio/[slug]`
@@ -242,7 +243,7 @@ pnpm photos           # assets/ originals → compressed WebP in public/photos +
 
 ### 6.10 Admin `/admin`
 - Dashboard: upcoming bookings, new quotes, pending reviews, monthly revenue estimate.
-- CRUD: hero slides, services, packages, add-ons, pricing rules, tax rates, portfolio projects, gallery images (bulk upload, tagging, reorder), reviews (approve/reject/feature), blocked dates & capacity.
+- CRUD: hero slides, services, packages (with marketing images), add-ons, pricing rules, tax rates, portfolio projects, gallery images (bulk upload — direct or per project/package —, tagging, reorder), reviews (approve/reject/feature), blocked dates & capacity.
 - Bookings: list + calendar view, status changes (`PENDING → CONFIRMED → COMPLETED` / `CANCELLED`), assign photographers, export CSV, `.ics` download.
 - Quotes: list, convert to booking, adjust and re-send.
 - Audit log of admin changes.
@@ -258,6 +259,7 @@ pnpm photos           # assets/ originals → compressed WebP in public/photos +
 - One service with slug `seasonal` (created in Admin → Services; rename it each season). Its packages are the offers. Optional `Package.regularPriceCents` (struck through on cards, display only — clients are charged the starting price) and `Package.offerEndsAt` (entered as a date; live until the end of that day, Toronto time).
 - An offer is **live** when the package is active, its service is not archived and `offerEndsAt` is empty or not yet past (`src/lib/seasonal/offer.ts`). Applied after the cached reads in `getActivePackages`, `getPackageBySlug` and `getPricingContext`, so ended offers disappear from the site and cannot be priced or booked.
 - Home: `SeasonalBookingStrip` directly after the hero; renders nothing when no offer is live. `/seasonal` returns 404 and leaves the sitemap in that case. Both revalidate hourly.
+- The `/seasonal` search title is the service name plus "in Toronto" (unless the name already says Toronto) and its meta description is the service description, in the page's language.
 - A seasonal package with options shows one card per option (home and `/seasonal`), each booking `/book?package=<slug>&tier=<key>`. Options have no regular price: for a struck-through price, make each offer its own package.
 - Booking uses the normal wizard (`/book?package=<slug>`), availability and deposit rules.
 - The seasonal service itself is hidden from tiles and forms while no offer is live, so it needs no archiving between seasons.
@@ -594,7 +596,7 @@ LINK_TOKEN_SECRET=                   # signs reschedule/cancel/review links
 CRON_SECRET=                         # authorizes Vercel Cron requests
 STRIPE_SECRET_KEY=                   # phase 2
 STRIPE_WEBHOOK_SECRET=               # phase 2
-NEXT_PUBLIC_SITE_URL=
+NEXT_PUBLIC_SITE_URL=                # real address in production, inlined at build time (src/lib/site-url.ts)
 STUDIO_TIMEZONE=America/Toronto
 SHOW_SAMPLE_CONTENT=true             # false in production
 PRICING_CONFIRMED=false
@@ -621,7 +623,7 @@ PRICING_CONFIRMED=false
 - **Do not invent facts** about CAD Studio Photography, I. Rukshan, past clients, awards, or numbers. Use clearly marked placeholders: `TODO(owner): …`.
 - **Do not fabricate reviews or testimonials** and present them as real. Seed data for reviews must be obviously sample (e.g. author "Sample Client", body prefixed "[SAMPLE]"), `isSample = true`, and gated by `SHOW_SAMPLE_CONTENT` so it never appears in production.
 - **Dummy clients (owner-approved for development):** seed fictional sample clients for portfolio projects, client logos and recommendations so pages look complete. Rules: clearly fictional names (e.g. "Maple & Co. Events (Sample)", "Northwind Corp (Sample)") — never real companies or people; `isSample = true` on `PortfolioProject` and `Review`; placeholder images only; sample content renders only when `SHOW_SAMPLE_CONTENT=true` (default `true` in dev/preview, `false` in production) and shows a small "Sample" badge. Owner replaces them with real clients before launch.
-- **Dummy domain:** use `cadstudio.example` (reserved, non-routable) for site URL and email addresses until the owner provides a real domain.
+- **Dummy domain:** use `cadstudio.example` (reserved, non-routable) for site URL and email addresses until the owner provides a real domain. Production builds never use it as the site URL (see `NEXT_PUBLIC_SITE_URL`).
 - Do not use stock photos of real identifiable people as "portfolio". Use neutral placeholders (e.g. `https://placehold.co`) until the owner uploads real work.
 - Client names/logos appear only when `consentToPublish` is true.
 - Prices in the seed are placeholders — show a "Pricing pending owner confirmation" banner in non-production environments until `PRICING_CONFIRMED=true`.

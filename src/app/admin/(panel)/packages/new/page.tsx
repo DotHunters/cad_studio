@@ -16,6 +16,9 @@ export default async function NewPackagePage() {
       </Link>
       <h1 className="font-heading mt-4 mb-8 text-4xl">New package</h1>
       <PackageForm id={null} defaults={EMPTY_PACKAGE} categories={await adminCategoryOptions()} />
+      <p className="text-muted-foreground mt-8 text-sm">
+        Save the package first, then open it to add marketing images.
+      </p>
     </>
   );
 }

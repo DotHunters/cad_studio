@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { ImageForm } from "@/components/admin/image-form";
 import { StoredImage } from "@/components/site/stored-image";
 import { requireAdminPage } from "@/server/auth/guards";
-import { getImageForAdmin, projectOptions } from "@/server/queries/admin-images";
+import { getImageForAdmin, packageOptions, projectOptions } from "@/server/queries/admin-images";
 import { adminCategoryOptions } from "@/server/queries/admin-packages";
 
 export const metadata: Metadata = { title: "Edit image" };
@@ -15,10 +15,11 @@ type Props = { params: Promise<{ id: string }> };
 export default async function EditImagePage({ params }: Props) {
   await requireAdminPage("ADMIN");
   const { id } = await params;
-  const [found, categories, projects] = await Promise.all([
+  const [found, categories, projects, packages] = await Promise.all([
     getImageForAdmin(id),
     adminCategoryOptions(),
     projectOptions(),
+    packageOptions(),
   ]);
   if (!found) notFound();
   const { image, defaults } = found;
@@ -41,7 +42,13 @@ export default async function EditImagePage({ params }: Props) {
             {image.publicId} · {image.width}×{image.height}
           </p>
         </div>
-        <ImageForm id={id} defaults={defaults} categories={categories} projects={projects} />
+        <ImageForm
+          id={id}
+          defaults={defaults}
+          categories={categories}
+          projects={projects}
+          packages={packages}
+        />
       </div>
     </>
   );

@@ -100,6 +100,12 @@ test("an admin creates a seasonal offer, it shows after the hero, and it hides w
   // The landing page and the booking link work.
   await page.goto("/en/seasonal");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(SERVICE_NAME);
+  // Search title and description come from the season itself, with the city.
+  await expect(page).toHaveTitle(`${SERVICE_NAME} in Toronto | CAD Studio Photography`);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    "content",
+    "Limited seasonal offers for the test.",
+  );
   await expect(page.getByRole("article", { name: PACKAGE_NAME })).toBeVisible();
   await page.getByRole("link", { name: "Book this offer" }).click();
   await expect(page).toHaveURL(new RegExp(`/en/book\\?package=${PACKAGE_SLUG}$`));

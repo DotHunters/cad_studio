@@ -1,6 +1,5 @@
 "use server";
 
-import { del, put } from "@vercel/blob";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -8,15 +7,15 @@ import { Prisma } from "@/generated/prisma/client";
 import type { ActionResult } from "@/lib/admin/action-result";
 import { auditSummary, describeChanges } from "@/lib/admin/audit";
 import { db } from "@/lib/db";
-import { isBlobUrl, uploadedPhotoAlt } from "@/lib/images";
-import { MAX_UPLOAD_BYTES } from "@/lib/uploads";
+import { uploadedPhotoAlt } from "@/lib/images";
+import type { AddImagesResult, ProcessPhotoResult } from "@/lib/uploads";
 import { fieldErrorsOf } from "@/lib/validators/admin/fields";
 import { nextPublishedAt, projectFormSchema } from "@/lib/validators/admin/project";
 import { projectImagesSchema } from "@/lib/validators/admin/uploads";
 import { audit } from "@/server/audit";
 import { requireRole } from "@/server/auth/guards";
 import { revalidateContent } from "@/server/cache";
-import { optimizePhoto } from "@/server/photos/optimize";
+import { processUpload } from "@/server/photos/process-upload";
 
 import type { SaveResult } from "./packages";
 
@@ -154,8 +153,6 @@ export async function deleteProject(id: string): Promise<ActionResult> {
   return { ok: true };
 }
 
-export type AddImagesResult = { ok: true; added: number } | { ok: false; error: string };
-
 /**
  * Records photos uploaded to Vercel Blob as images of a project (ADMIN only): numbered alt
  * text to refine later, consent ticked, shown in the gallery under the project's category
@@ -212,61 +209,12 @@ export async function addProjectImages(
   return { ok: true, added: images.length };
 }
 
-export type ProcessPhotoResult =
-  | {
-      ok: true;
-      photo: { url: string; width: number; height: number; blurDataUrl: string };
-      bytes: { before: number; after: number };
-    }
-  | { ok: false; error: string };
-
-/**
- * Converts one photo the browser just uploaded (to `portfolio/_incoming/…`) into a web-ready
- * WebP next to the project's other photos, then deletes the original (ADMIN only).
- */
+/** Converts one photo just uploaded to `portfolio/_incoming/…` for this project (ADMIN only). */
 export async function processProjectPhoto(
   projectSlug: string,
   originalUrl: string,
 ): Promise<ProcessPhotoResult> {
   await requireRole("ADMIN");
-  if (
-    !isBlobUrl(originalUrl) ||
-    !new URL(originalUrl).pathname.startsWith("/portfolio/_incoming/")
-  ) {
-    return { ok: false, error: "Not an uploaded photo." };
-  }
-  try {
-    const response = await fetch(originalUrl, { cache: "no-store" });
-    if (!response.ok) return { ok: false, error: "The uploaded photo couldn't be read." };
-    const original = Buffer.from(await response.arrayBuffer());
-    if (original.length > MAX_UPLOAD_BYTES) return { ok: false, error: "The photo is too large." };
-
-    const optimized = await optimizePhoto(original);
-    const name = new URL(originalUrl).pathname
-      .split("/")
-      .pop()!
-      .replace(/\.[a-z0-9]+$/i, "");
-    const folder = projectSlug.replace(/[^a-z0-9-]/g, "") || "project";
-    const stored = await put(`portfolio/${folder}/${name}.webp`, optimized.webp, {
-      access: "public",
-      contentType: "image/webp",
-      addRandomSuffix: true,
-    });
-    return {
-      ok: true,
-      photo: {
-        url: stored.url,
-        width: optimized.width,
-        height: optimized.height,
-        blurDataUrl: optimized.blurDataUrl,
-      },
-      bytes: { before: original.length, after: optimized.webp.length },
-    };
-  } catch (error) {
-    console.error("[admin] processProjectPhoto failed", error);
-    return { ok: false, error: "This file couldn't be converted. Is it a photo?" };
-  } finally {
-    // The original is never shown; remove it whether or not conversion worked.
-    await del(originalUrl).catch(() => {});
-  }
+  const folder = projectSlug.replace(/[^a-z0-9-]/g, "") || "project";
+  return processUpload(originalUrl, "portfolio", folder);
 }

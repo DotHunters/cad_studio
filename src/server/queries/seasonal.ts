@@ -1,7 +1,10 @@
 import "server-only";
 
+import type { Locale } from "@/config/site";
+import { localize } from "@/lib/localize";
 import { SEASONAL_SERVICE_SLUG } from "@/lib/seasonal/offer";
-import { getActivePackages } from "@/server/queries/packages";
+import { shareImage } from "@/lib/seo/share-image";
+import { getActivePackages, getPackageBySlug } from "@/server/queries/packages";
 import { getPricingContext } from "@/server/queries/pricing";
 import { getServices } from "@/server/queries/services";
 
@@ -27,3 +30,12 @@ export async function getSeasonalOffers() {
 }
 
 export type SeasonalOffers = NonNullable<Awaited<ReturnType<typeof getSeasonalOffers>>>;
+
+/** The link-preview picture for the season: the poster of the first live offer that has one. */
+export async function getSeasonShareImage(packages: readonly { slug: string }[], locale: Locale) {
+  for (const { slug } of packages) {
+    const poster = (await getPackageBySlug(slug))?.images[0];
+    if (poster) return shareImage(slug, poster.id, localize(poster.alt, poster.altFr, locale));
+  }
+  return undefined;
+}

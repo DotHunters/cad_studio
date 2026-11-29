@@ -2,6 +2,7 @@
  * Placeholder images until real work is uploaded (AGENTS.md §13). Uses placehold.co PNGs
  * in brand colours. Cloudinary delivery arrives with task 3.1.
  */
+import { siteConfig } from "../config/site";
 import { cloudinaryUrl, solidBlurDataUrl } from "./cloudinary";
 
 const PLACEHOLDER_HOST = "https://placehold.co";
@@ -55,6 +56,11 @@ export function uploadedPhotoAlt(prefix: string, index: number): string {
   return `${prefix.trim()} — photo ${index}`;
 }
 
+/** Alt text for direct uploads: the description itself for one image, numbered for a set. */
+export function uploadAlt(prefix: string, position: number, total: number): string {
+  return total === 1 ? prefix.trim() : uploadedPhotoAlt(prefix, position);
+}
+
 const PLACEHOLDER_SHADES = ["1c1c1c", "231d16", "1a1a1a", "2a2118", "181818"];
 
 export function isPlaceholderId(publicId: string): boolean {
@@ -80,7 +86,7 @@ export function placeholderBlur(publicId: string): string {
 export function storedImageSrc(
   image: StoredImage,
   cloudName: string = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME ?? "",
-  siteUrl: string = process.env.NEXT_PUBLIC_SITE_URL ?? "https://cadstudio.example",
+  siteUrl: string = siteConfig.url,
 ): string {
   if (isLocalId(image.publicId)) {
     return new URL(localImagePath(image.publicId), siteUrl).toString();
