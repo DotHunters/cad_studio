@@ -15,6 +15,7 @@ import { isPricingConfirmed } from "@/lib/flags";
 import { localize } from "@/lib/localize";
 import { formatCAD } from "@/lib/money";
 import { startingPriceCents } from "@/lib/pricing/options";
+import { seasonalPageText } from "@/lib/seasonal/metadata";
 import { serviceJsonLd } from "@/lib/seo/json-ld";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { cn } from "@/lib/utils";
@@ -27,13 +28,15 @@ type Props = { params: Promise<{ locale: Locale }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "Seasonal" });
-  return pageMetadata({
-    locale,
-    path: "/seasonal",
-    title: t("metaTitle"),
-    description: t("metaDescription"),
-  });
+  const [t, offers] = await Promise.all([
+    getTranslations({ locale, namespace: "Seasonal" }),
+    getSeasonalOffers(),
+  ]);
+  // The generic text only covers the 404 shown when nothing is live.
+  const text = offers
+    ? seasonalPageText(offers.service, locale)
+    : { title: t("metaTitle"), description: t("metaDescription") };
+  return pageMetadata({ locale, path: "/seasonal", ...text });
 }
 
 /** Flyer-style landing page for the live seasonal offers; 404 when none is live. */

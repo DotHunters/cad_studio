@@ -8,7 +8,7 @@ is ready. Open questions are tracked in `docs/loop/OPEN_QUESTIONS.md` (Q-numbers
 
 | Setting | What it's for | Notes |
 |---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | Real domain (Q6) | Replaces the dummy `https://cadstudio.example` used in links, emails, the sitemap and canonicals. |
+| `NEXT_PUBLIC_SITE_URL` | Real domain (Q6), e.g. `https://www.your-domain.com` | Used in links, emails, the sitemap and canonicals; redeploy after changing it. Use the exact address visitors land on (with or without `www`). If unset on production, the build uses Vercel's production domain (`VERCEL_PROJECT_PRODUCTION_URL`) and fails if there is none; the dummy `https://cadstudio.example` is only for local and preview builds. |
 | `EMAIL_FROM`, `ADMIN_NOTIFY_EMAIL` | Sender and studio inbox | Domain must be verified in Resend. |
 | `RESEND_API_KEY` | All emails to clients and the studio | Without it nothing is sent in production. |
 | `AUTH_SECRET`, `LINK_TOKEN_SECRET`, `CRON_SECRET` | Sessions, signed client links, the daily hold-release job | Long random values; never reuse the local ones. |
