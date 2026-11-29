@@ -7,7 +7,7 @@ import ReactMarkdown from "react-markdown";
 
 import { JsonLd } from "@/components/site/json-ld";
 import { Accent } from "@/components/site/section-heading";
-import { StoredImage } from "@/components/site/stored-image";
+import { LightboxGrid } from "@/components/gallery/lightbox-grid";
 import { PackageTierCard } from "@/components/packages/package-tier-card";
 import { buttonVariants } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
@@ -19,6 +19,7 @@ import { formatCAD } from "@/lib/money";
 import { startingPriceCents } from "@/lib/pricing/options";
 import { serviceJsonLd } from "@/lib/seo/json-ld";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { shareImage } from "@/lib/seo/share-image";
 import { cn } from "@/lib/utils";
 import { getBookingTerms, getPackageBySlug } from "@/server/queries/packages";
 import { getServiceNames } from "@/server/queries/services";
@@ -29,11 +30,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const pkg = await getPackageBySlug(slug);
   if (!pkg) return {};
+  const poster = pkg.images[0];
   return pageMetadata({
     locale,
     path: `/packages/${slug}`,
     title: localize(pkg.name, pkg.nameFr, locale),
     description: localize(pkg.summary, pkg.summaryFr, locale),
+    image: poster && shareImage(slug, poster.id, localize(poster.alt, poster.altFr, locale)),
   });
 }
 
@@ -137,6 +140,31 @@ export default async function PackageDetailPage({ params }: Props) {
           <p className="text-muted-foreground mt-4 text-lg">
             {localize(pkg.summary, pkg.summaryFr, locale)}
           </p>
+          {pkg.images.length > 0 && (
+            <section aria-labelledby="images-title" className="mt-8">
+              <h2 id="images-title" className="sr-only">
+                {t("PackageDetail.gallery")}
+              </h2>
+              {/* The first image is the poster: full width and never cropped. */}
+              <LightboxGrid
+                images={pkg.images.map(
+                  ({ id, publicId, width, height, blurDataUrl, ...image }) => ({
+                    id,
+                    publicId,
+                    width,
+                    height,
+                    blurDataUrl,
+                    alt: localize(image.alt, image.altFr, locale),
+                  }),
+                )}
+                className="grid max-w-xl grid-cols-2 items-start gap-3 sm:grid-cols-3 [&>li:first-child]:col-span-full"
+                itemClassName="bg-muted overflow-hidden rounded-lg"
+                imageClassName="h-auto w-full"
+                sizes="(min-width: 640px) 576px, 100vw"
+                priorityCount={1}
+              />
+            </section>
+          )}
           <div className="mt-8 max-w-none leading-relaxed [&_p]:mt-4">
             <ReactMarkdown>{localize(pkg.description, pkg.descriptionFr, locale)}</ReactMarkdown>
           </div>
@@ -191,29 +219,6 @@ export default async function PackageDetailPage({ params }: Props) {
             </section>
           )}
 
-          {pkg.images.length > 0 && (
-            <section aria-labelledby="gallery-title" className="mt-12">
-              <h2 id="gallery-title" className="text-2xl">
-                {t("PackageDetail.gallery")}
-              </h2>
-              <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {pkg.images.map((image) => (
-                  <li
-                    key={image.id}
-                    className="bg-muted relative aspect-square overflow-hidden rounded-lg"
-                  >
-                    <StoredImage
-                      image={image}
-                      alt={localize(image.alt, image.altFr, locale)}
-                      fill
-                      sizes="(min-width: 640px) 33vw, 50vw"
-                      className="object-cover"
-                    />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
           <p className="mt-8">
             <Link
               href={{ pathname: "/portfolio", query: { category: categorySlug } }}

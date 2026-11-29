@@ -6,6 +6,7 @@ import { parseLocalizedText } from "@/lib/content";
 import { db } from "@/lib/db";
 import { filterLive, isOfferLive } from "@/lib/seasonal/offer";
 import { CACHE_TAGS, CONTENT_REVALIDATE_SECONDS } from "@/server/cache";
+import { PACKAGE_IMAGE_ORDER } from "@/server/queries/package-image-order";
 
 /** Active packages in display order, with prices from the DB (never hardcoded — AGENTS.md §6.2). */
 const readActivePackages = unstable_cache(
@@ -60,11 +61,12 @@ const readPackageBySlug = unstable_cache(
       where: { slug, isActive: true, service: { archivedAt: null } },
       include: {
         addOns: { where: { isActive: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] },
-        images: { orderBy: { sortOrder: "asc" } },
+        images: { where: { consentToPublish: true }, orderBy: PACKAGE_IMAGE_ORDER },
         tiers: { orderBy: [{ sortOrder: "asc" }, { basePriceCents: "asc" }] },
       },
     }),
-  ["packages:by-slug"],
+  // New key: entries cached before images needed consent must not be reused.
+  ["packages:by-slug-images"],
   { tags: [CACHE_TAGS.packages, CACHE_TAGS.services], revalidate: CONTENT_REVALIDATE_SECONDS },
 );
 

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { PackageForm } from "@/components/admin/package-form";
+import { PackageImagesSection } from "@/components/admin/package-images-section";
 import { requireAdminPage } from "@/server/auth/guards";
 import { adminCategoryOptions, getPackageFormDefaults } from "@/server/queries/admin-packages";
 
@@ -26,6 +27,7 @@ export default async function EditPackagePage({ params }: Props) {
       </Link>
       <h1 className="font-heading mt-4 mb-8 text-4xl">Edit {defaults.name}</h1>
       <PackageForm id={id} defaults={defaults} categories={categories} />
+      <PackageImagesSection packageId={id} packageName={defaults.name} />
     </>
   );
 }

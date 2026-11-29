@@ -56,6 +56,11 @@ export function uploadedPhotoAlt(prefix: string, index: number): string {
   return `${prefix.trim()} — photo ${index}`;
 }
 
+/** Alt text for direct uploads: the description itself for one image, numbered for a set. */
+export function uploadAlt(prefix: string, position: number, total: number): string {
+  return total === 1 ? prefix.trim() : uploadedPhotoAlt(prefix, position);
+}
+
 const PLACEHOLDER_SHADES = ["1c1c1c", "231d16", "1a1a1a", "2a2118", "181818"];
 
 export function isPlaceholderId(publicId: string): boolean {

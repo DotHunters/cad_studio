@@ -15,6 +15,7 @@ export type ImageFormDefaults = {
   inGallery: boolean;
   sortOrder: string;
   projectId: string;
+  packageId: string;
   isCover: boolean;
   consentToPublish: boolean;
 };
@@ -26,10 +27,11 @@ type Props = {
   defaults: ImageFormDefaults;
   categories: Option[];
   projects: Option[];
+  packages: Option[];
 };
 
 /** Describe, file and approve one image (AGENTS.md §6.4, §9). */
-export function ImageForm({ id, defaults, categories, projects }: Props) {
+export function ImageForm({ id, defaults, categories, projects, packages }: Props) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -122,6 +124,16 @@ export function ImageForm({ id, defaults, categories, projects }: Props) {
           <select {...control("projectId")} defaultValue={defaults.projectId}>
             <option value="">No project</option>
             {projects.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field {...field("packageId", "Package", "Shows the image on that package's page.")}>
+          <select {...control("packageId")} defaultValue={defaults.packageId}>
+            <option value="">No package</option>
+            {packages.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>

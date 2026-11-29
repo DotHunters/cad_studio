@@ -19,7 +19,7 @@ import { seasonalPageText } from "@/lib/seasonal/metadata";
 import { serviceJsonLd } from "@/lib/seo/json-ld";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { cn } from "@/lib/utils";
-import { getSeasonalOffers } from "@/server/queries/seasonal";
+import { getSeasonalOffers, getSeasonShareImage } from "@/server/queries/seasonal";
 
 // Offers end on a date, so the live check must re-run regularly (queries are cached and tagged).
 export const revalidate = 3600;
@@ -36,7 +36,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const text = offers
     ? seasonalPageText(offers.service, locale)
     : { title: t("metaTitle"), description: t("metaDescription") };
-  return pageMetadata({ locale, path: "/seasonal", ...text });
+  const image = offers ? await getSeasonShareImage(offers.packages, locale) : undefined;
+  return pageMetadata({ locale, path: "/seasonal", ...text, image });
 }
 
 /** Flyer-style landing page for the live seasonal offers; 404 when none is live. */

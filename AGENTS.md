@@ -178,7 +178,8 @@ pnpm photos           # assets/ originals → compressed WebP in public/photos +
 ### 6.2 Packages `/packages`, `/packages/[slug]`
 - Filter tabs by category.
 - Each card: name, category, "from $X CAD", hours included, photographers included, key inclusions, CTA buttons **Customize quote** (prefills quote form) and **Book**.
-- Detail page: full inclusions/exclusions, deliverables (no. of edited images, turnaround, online gallery, prints/album), sample images, FAQs, add-ons available, terms summary.
+- Detail page: full inclusions/exclusions, deliverables (no. of edited images, turnaround, online gallery, prints/album), package images, FAQs, add-ons available, terms summary.
+- Package images (`Image.packageId`, consented only): shown near the top, uncropped; the first one is the **poster** (full width) and the page's link-preview picture, served fitted into 1200×630 by `/og/packages/<slug>/<imageId>.jpg`. `/seasonal` shares the first live offer's poster. Admins upload or attach them on the package's edit page or in Admin → Images (direct upload, no project needed; "Show in the gallery" is off by default).
 - Packages are DB-driven (admin-editable). No hardcoded prices in components.
 
 ### 6.3 Portfolio `/portfolio`, `/portfolio/[slug]`
@@ -242,7 +243,7 @@ pnpm photos           # assets/ originals → compressed WebP in public/photos +
 
 ### 6.10 Admin `/admin`
 - Dashboard: upcoming bookings, new quotes, pending reviews, monthly revenue estimate.
-- CRUD: hero slides, services, packages, add-ons, pricing rules, tax rates, portfolio projects, gallery images (bulk upload, tagging, reorder), reviews (approve/reject/feature), blocked dates & capacity.
+- CRUD: hero slides, services, packages (with marketing images), add-ons, pricing rules, tax rates, portfolio projects, gallery images (bulk upload — direct or per project/package —, tagging, reorder), reviews (approve/reject/feature), blocked dates & capacity.
 - Bookings: list + calendar view, status changes (`PENDING → CONFIRMED → COMPLETED` / `CANCELLED`), assign photographers, export CSV, `.ics` download.
 - Quotes: list, convert to booking, adjust and re-send.
 - Audit log of admin changes.

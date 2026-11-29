@@ -2,6 +2,7 @@ import "server-only";
 
 import type { ImageFormDefaults } from "@/components/admin/image-form";
 import { db } from "@/lib/db";
+import { PACKAGE_IMAGE_ORDER } from "@/server/queries/package-image-order";
 
 /** All images for the admin list, in gallery order. Uncached. */
 export const listImagesForAdmin = () =>
@@ -22,6 +23,32 @@ export const listImagesForAdmin = () =>
       isSample: true,
       sortOrder: true,
       project: { select: { title: true, coverId: true } },
+      package: { select: { name: true } },
+    },
+  });
+
+/** Packages to attach images to. */
+export const packageOptions = async () =>
+  (
+    await db.package.findMany({
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      select: { id: true, name: true },
+    })
+  ).map((pkg) => ({ value: pkg.id, label: pkg.name }));
+
+/** One package's images for its edit page, poster first. */
+export const listPackageImages = (packageId: string) =>
+  db.image.findMany({
+    where: { packageId },
+    orderBy: PACKAGE_IMAGE_ORDER,
+    select: {
+      id: true,
+      publicId: true,
+      width: true,
+      height: true,
+      blurDataUrl: true,
+      alt: true,
+      consentToPublish: true,
     },
   });
 
@@ -51,6 +78,7 @@ export async function getImageForAdmin(id: string) {
     inGallery: image.inGallery,
     sortOrder: String(image.sortOrder),
     projectId: image.projectId ?? "",
+    packageId: image.packageId ?? "",
     isCover: image.project?.coverId === image.id,
     consentToPublish: image.consentToPublish,
   };

@@ -37,6 +37,7 @@ describe("imageFormSchema", () => {
       inGallery: true,
       sortOrder: 4,
       projectId: null,
+      packageId: null,
       isCover: false,
       consentToPublish: true,
     });
@@ -45,7 +46,7 @@ describe("imageFormSchema", () => {
   it("needs consent before an image is shown anywhere", () => {
     expect(errors({ ...valid, consentToPublish: undefined })).toEqual({
       consentToPublish:
-        "Confirm the client agreed before showing this image in the gallery or a project.",
+        "Confirm the client agreed before showing this image in the gallery, a project or a package.",
     });
     expect(
       errors({ ...valid, consentToPublish: undefined, inGallery: undefined, projectId: "p1" }),
