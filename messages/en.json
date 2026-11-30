@@ -609,6 +609,7 @@
     "validUntil": "Valid until {date}",
     "expired": "This quote expired on {date}. Prices may have changed — create a new quote for current pricing.",
     "book": "Book this quote",
+    "downloadPdf": "Download PDF",
     "newQuote": "Create a new quote",
     "hours": "{count, number} h",
     "cancelled": "This quote was cancelled. Contact us, or create a new quote for current pricing."

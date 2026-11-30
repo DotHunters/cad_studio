@@ -1,4 +1,4 @@
-import { ArrowUpRight, CalendarClock } from "lucide-react";
+import { ArrowUpRight, CalendarClock, Download } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { Locale } from "next-intl";
@@ -124,7 +124,7 @@ export default async function QuoteResultPage({ params, searchParams }: Props) {
                   })}
           </p>
 
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             {!expired && (
               <Link
                 href={{ pathname: "/book", query: { quote: reference, t: signature } }}
@@ -134,6 +134,15 @@ export default async function QuoteResultPage({ params, searchParams }: Props) {
                 <ArrowUpRight className="size-4" aria-hidden />
               </Link>
             )}
+            {/* A file, not a page: a plain link, outside the localized router. */}
+            <a
+              href={`/api/quotes/${reference}/pdf?t=${signature}&lang=${locale}`}
+              download
+              className={cn(buttonVariants({ variant: "outline", size: "cta" }))}
+            >
+              {t("QuoteResult.downloadPdf")}
+              <Download className="size-4" aria-hidden />
+            </a>
             <Link
               href={{
                 pathname: "/quote",

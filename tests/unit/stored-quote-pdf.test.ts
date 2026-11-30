@@ -82,6 +82,11 @@ describe("renderStoredQuotePdf", () => {
     expect(printed().deposit?.label).toContain('"percent":30');
   });
 
+  it("prints in another language when asked", async () => {
+    await renderStoredQuotePdf("CAD-Q-2026-0001", { locale: "fr" });
+    expect(printed().locale).toBe("fr");
+  });
+
   it("returns null for an unknown quote", async () => {
     findQuote.mockResolvedValue(null);
     expect(await renderStoredQuotePdf("CAD-Q-0000-0000")).toBeNull();

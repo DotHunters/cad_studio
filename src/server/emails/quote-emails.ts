@@ -13,6 +13,7 @@ import { QuoteSummaryEmail } from "@/lib/email/templates/quote-summary";
 import { formatCAD } from "@/lib/money";
 import type { QuoteResult } from "@/lib/pricing/calculate-quote";
 import { lineItemLabel, type Translate } from "@/lib/pricing/line-labels";
+import { clientSection, renderStudioAlert } from "@/server/emails/studio-alert";
 import { getServiceNames } from "@/server/queries/services";
 import { renderStoredQuotePdf } from "@/server/quotes/stored-quote-pdf";
 
@@ -106,41 +107,70 @@ export async function sendQuoteEmails(data: QuoteEmailData) {
       ...(attachment && { attachments: [attachment] }),
     });
 
-  // Studio notification: plain text, always in English, reply goes to the client.
   if (data.notifyStudio === false) return sendEach(toClient);
+  await sendEach(toClient, () => sendStudioAlert(data, tQuoteEn as unknown as Translate, quoteUrl));
+}
+
+/** Studio notification: always in English, reply goes to the client. */
+async function sendStudioAlert(data: QuoteEmailData, t: Translate, clientViewUrl: string) {
+  const { quote } = data;
+  const money = (cents: number) => formatCAD(cents, "en");
+  const serviceName = await getServiceNames("en");
+  const total = money(quote.totalCents);
+  const when = `${formatInStudioTz(data.eventStart, "PPPP", "en")} · ${formatInStudioTz(data.eventStart, "p", "en")}`;
   const location = [data.city, data.province].filter(Boolean).join(", ");
-  const studioAlert = {
+  const body = await renderStudioAlert({
+    preview: `${total} · ${data.packageName} · ${when}`,
+    eyebrow: "New quote",
+    title: data.customer.name,
+    subtitle: when,
+    reference: data.reference,
+    dashboardUrl: adminRecordUrl("quotes", data.reference),
+    warning: quote.flags.customTravelQuote ? "Custom travel quote needed" : undefined,
+    amounts: [
+      { label: "Total", value: total },
+      { label: "Deposit", value: money(quote.depositCents), note: `${data.depositPct}% to book` },
+    ],
+    sections: [
+      {
+        title: "Event",
+        rows: [
+          { label: "Event type", value: serviceName(data.category) },
+          { label: "Package", value: data.packageName },
+          { label: "Coverage", value: `${data.durationHours} h` },
+          ...(location ? [{ label: "Location", value: location }] : []),
+          { label: "Valid until", value: formatInStudioTz(data.expiresAt, "PPP", "en") },
+        ],
+      },
+      clientSection(data.customer),
+      {
+        title: "Price",
+        alignRight: true,
+        rows: [
+          ...quote.lineItems.map((item) => ({
+            label: lineItemLabel(item, t, {
+              packageName: data.packageName,
+              addOnNames: data.addOnNames,
+            }),
+            value: money(item.amountCents),
+          })),
+          { label: "Subtotal", value: money(quote.subtotalCents) },
+          ...quote.taxLines.map((line) => ({
+            label: `${line.code} (${line.rate})`,
+            value: money(line.amountCents),
+          })),
+          { label: "Total", value: total, strong: true },
+        ],
+      },
+    ],
+    clientViewUrl,
+  });
+  return sendEmail({
     to: adminNotifyAddress(),
     replyTo: data.customer.email,
-    subject: `[${siteConfig.name}] New quote ${data.reference} — ${formatCAD(quote.totalCents, "en")}`,
-    text: [
-      `Open in dashboard: ${adminRecordUrl("quotes", data.reference)}`,
-      `Reference: ${data.reference}`,
-      `Client: ${data.customer.name} <${data.customer.email}>${data.customer.phone ? ` · ${data.customer.phone}` : ""}`,
-      `Event: ${data.category} · ${formatInStudioTz(data.eventStart, "PPP p", "en")} · ${data.durationHours} h`,
-      `Location: ${location || "—"}`,
-      `Package: ${data.packageName}`,
-      "",
-      ...quote.lineItems.map(
-        (item) =>
-          `${lineItemLabel(item, tQuoteEn as unknown as Translate, {
-            packageName: data.packageName,
-            addOnNames: data.addOnNames,
-          })}: ${formatCAD(item.amountCents, "en")}`,
-      ),
-      `Subtotal: ${formatCAD(quote.subtotalCents, "en")}`,
-      ...quote.taxLines.map(
-        (line) => `${line.code} (${line.rate}): ${formatCAD(line.amountCents, "en")}`,
-      ),
-      `Total: ${formatCAD(quote.totalCents, "en")} · Deposit: ${formatCAD(quote.depositCents, "en")}`,
-      quote.flags.customTravelQuote ? "⚠ Custom travel quote needed" : "",
-      "",
-      `Client view: ${quoteUrl}`,
-    ]
-      .filter((lineText) => lineText !== "")
-      .join("\n"),
-  };
-  await sendEach(toClient, () => sendEmail(studioAlert));
+    subject: `New quote: ${data.customer.name} · ${total} · ${data.reference}`,
+    ...body,
+  });
 }
 
 /** The quote as a PDF attachment. The email still goes out if it can't be built. */

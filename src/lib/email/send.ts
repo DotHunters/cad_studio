@@ -11,9 +11,11 @@ export type EmailMessage = {
   /** Optional HTML version (rendered React Email). */
   html?: string;
   replyTo?: string;
-  /** `content` is base64. */
-  attachments?: Array<{ filename: string; content: string; contentType: string }>;
+  attachments?: EmailAttachment[];
 };
+
+/** `content` is base64. */
+export type EmailAttachment = { filename: string; content: string; contentType: string };
 
 export type SendResult = { sent: true; id: string } | { sent: false; reason: "not-configured" };
 

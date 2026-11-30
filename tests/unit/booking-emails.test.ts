@@ -98,6 +98,68 @@ describe("sendBookingEmails", () => {
     expect(sendEmail).toHaveBeenCalledTimes(2);
     expect(studioMail().to).toBe("studio@cadstudio.example");
   });
+
+  it("leads the studio subject with the client, the date and the reference", async () => {
+    await sendBookingEmails(data);
+    expect(studioMail().subject).toBe("New booking: Alex Martin · Jun 12, 2027 · CAD-B-2026-0001");
+  });
+
+  it("gives the studio a designed email with a button to the admin booking", async () => {
+    await sendBookingEmails(data);
+    const { html } = studioMail();
+    expect(html).toContain('href="https://cadstudio.example/admin/bookings/CAD-B-2026-0001"');
+    for (const part of [
+      "Open in dashboard",
+      "Pending",
+      "$3,164.00",
+      "$949.20",
+      "Maple Hall, Toronto",
+      "Please arrive early.",
+      "Send the client a payment request",
+    ]) {
+      expect(html).toContain(part);
+    }
+  });
+
+  it("names the service, not its slug, in the studio alert", async () => {
+    await sendBookingEmails(data);
+    expect(studioMail().text).toContain("Event type: Weddings");
+    expect(studioMail().html).toContain("Weddings");
+  });
+
+  it("lets the studio email or call the client from the alert", async () => {
+    await sendBookingEmails({
+      ...data,
+      customer: { ...data.customer, phone: "+1 437-555-0100" },
+    });
+    expect(studioMail().html).toContain('href="mailto:alex@example.com"');
+    expect(studioMail().html).toContain('href="tel:+14375550100"');
+    expect(studioMail().replyTo).toBe("alex@example.com");
+  });
+
+  it("leaves unanswered fields out of the studio alert", async () => {
+    await sendBookingEmails({
+      ...data,
+      venue: undefined,
+      guestCount: undefined,
+      notes: undefined,
+    });
+    const { text } = studioMail();
+    for (const label of ["Phone:", "Venue:", "Guests:", "Notes", "Quote:"]) {
+      expect(text).not.toContain(label);
+    }
+  });
+
+  it("says which quote was booked", async () => {
+    await sendBookingEmails({ ...data, fromQuote: "CAD-Q-2026-0009" });
+    expect(studioMail().text).toContain("Quote: CAD-Q-2026-0009 (booked at the quoted price)");
+  });
+
+  it("shows client-typed markup as text", async () => {
+    await sendBookingEmails({ ...data, notes: '<a href="https://evil.example">pay here</a>' });
+    expect(studioMail().html).not.toContain('<a href="https://evil.example"');
+    expect(studioMail().html).toContain("pay here");
+  });
 });
 
 describe("notifyBookingPlaced", () => {

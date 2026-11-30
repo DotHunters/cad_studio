@@ -2,7 +2,7 @@ import "server-only";
 
 import { getTranslations } from "next-intl/server";
 
-import { siteConfig } from "@/config/site";
+import { type Locale, siteConfig } from "@/config/site";
 import { storedQuoteResult } from "@/lib/admin/quotes";
 import { formatInStudioTz } from "@/lib/dates";
 import { db } from "@/lib/db";
@@ -14,6 +14,8 @@ import { savedOptionName } from "@/lib/pricing/options";
 import { getServiceNames } from "@/server/queries/services";
 
 type Overrides = {
+  /** The language of the page it's downloaded from; defaults to the client's. */
+  locale?: Locale;
   /** A new expiry date that is being emailed but not saved yet (admin re-send). */
   expiresAt?: Date;
   /** The deposit share quoted in the email; defaults to the current pricing rule. */
@@ -22,7 +24,8 @@ type Overrides = {
 
 /**
  * A saved quote as a PDF, in the client's language, with the same lines and labels as the
- * quote page (AGENTS.md §6.5, §6.10). Used by the admin download and the quote email.
+ * quote page (AGENTS.md §6.5, §6.10). Used by both downloads (quote page, admin) and the quote
+ * email.
  * Null if the quote doesn't exist or its saved price can't be read.
  */
 export async function renderStoredQuotePdf(
@@ -39,7 +42,7 @@ export async function renderStoredQuotePdf(
   const result = quote && storedQuoteResult(quote);
   if (!quote || !result) return null;
 
-  const locale = quote.customer.locale === "fr" ? "fr" : "en";
+  const locale = overrides.locale ?? (quote.customer.locale === "fr" ? "fr" : "en");
   const addOnCodes = result.lineItems.flatMap((item) => (item.kind === "addOn" ? [item.code] : []));
   const [t, tQuote, addOns, depositRule, serviceName] = await Promise.all([
     getTranslations({ locale }),

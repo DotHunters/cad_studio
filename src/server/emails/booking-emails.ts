@@ -7,7 +7,7 @@ import { createElement } from "react";
 import { type Locale, siteConfig } from "@/config/site";
 import { adminRecordUrl } from "@/lib/admin/record-url";
 import { formatInStudioTz } from "@/lib/dates";
-import { adminNotifyAddress, sendEmail } from "@/lib/email/send";
+import { adminNotifyAddress, type EmailAttachment, sendEmail } from "@/lib/email/send";
 import { sendEach } from "@/lib/email/send-each";
 import { BookingRequestEmail } from "@/lib/email/templates/booking-request";
 import { buildIcs } from "@/lib/ics";
@@ -16,6 +16,7 @@ import { formatCAD } from "@/lib/money";
 import { signValue } from "@/lib/signing";
 import type { BookingRequest } from "@/lib/validators/booking";
 import type { PlaceBookingResult } from "@/server/booking/place-booking";
+import { clientSection, renderStudioAlert } from "@/server/emails/studio-alert";
 import { getServiceNames } from "@/server/queries/services";
 import { linkSecret } from "@/server/link-secret";
 
@@ -116,31 +117,65 @@ export async function sendBookingEmails(data: BookingEmailData) {
       attachments: [attachment],
     });
 
-  // Studio notification (English, plain text). Next step for the studio: send the payment
-  // request from the admin dashboard (task 7.6).
-  const studioAlert = {
+  await sendEach(toClient, () => sendStudioAlert(data, bookingUrl, attachment));
+}
+
+/**
+ * Studio notification (English). Next step for the studio: send the payment request from the
+ * admin dashboard (task 7.6).
+ */
+async function sendStudioAlert(
+  data: BookingEmailData,
+  clientViewUrl: string,
+  attachment: EmailAttachment,
+) {
+  const serviceName = await getServiceNames("en");
+  const category = serviceName(data.category);
+  const total = formatCAD(data.totalCents, "en");
+  const when = `${formatInStudioTz(data.startAt, "PPPP", "en")} · ${formatInStudioTz(data.startAt, "p", "en")} – ${formatInStudioTz(data.endAt, "p", "en")}`;
+  const body = await renderStudioAlert({
+    preview: `${total} · ${data.packageName} · ${when}`,
+    eyebrow: "New booking request",
+    title: data.customer.name,
+    subtitle: when,
+    reference: data.reference,
+    status: "Pending — deposit not yet received",
+    dashboardUrl: adminRecordUrl("bookings", data.reference),
+    amounts: [
+      { label: "Total", value: total },
+      {
+        label: "Deposit",
+        value: formatCAD(data.depositCents, "en"),
+        note: data.paymentMethod === "CASH" ? "by cash" : "by bank transfer",
+      },
+    ],
+    nextStep: "Send the client a payment request with your bank details or payment link.",
+    sections: [
+      {
+        title: "Event",
+        rows: [
+          { label: "Event type", value: category },
+          { label: "Package", value: data.packageName },
+          ...(data.venue ? [{ label: "Venue", value: data.venue }] : []),
+          { label: "Photographers", value: String(data.photographers) },
+          ...(data.guestCount ? [{ label: "Guests", value: String(data.guestCount) }] : []),
+          ...(data.fromQuote
+            ? [{ label: "Quote", value: `${data.fromQuote} (booked at the quoted price)` }]
+            : []),
+        ],
+      },
+      clientSection(data.customer),
+    ],
+    notes: data.notes,
+    clientViewUrl,
+  });
+  return sendEmail({
     to: adminNotifyAddress(),
     replyTo: data.customer.email,
-    subject: `[${siteConfig.name}] New booking request ${data.reference} — ${formatInStudioTz(data.startAt, "PPP", "en")}`,
-    text: [
-      `Open in dashboard: ${adminRecordUrl("bookings", data.reference)}`,
-      `Reference: ${data.reference} (PENDING — deposit not yet received)`,
-      `Client: ${data.customer.name} <${data.customer.email}>${data.customer.phone ? ` · ${data.customer.phone}` : ""}`,
-      `When: ${formatInStudioTz(data.startAt, "PPPP p", "en")} – ${formatInStudioTz(data.endAt, "p", "en")}`,
-      `Event: ${data.category} · ${data.packageName} · ${data.photographers} photographer(s)${data.guestCount ? ` · ${data.guestCount} guests` : ""}`,
-      `Venue: ${data.venue ?? "—"}`,
-      `Total: ${formatCAD(data.totalCents, "en")} · Deposit: ${formatCAD(data.depositCents, "en")} by ${data.paymentMethod === "CASH" ? "cash" : "bank transfer"}`,
-      data.fromQuote ? `Booked from quote ${data.fromQuote} at the quoted price.` : "",
-      data.notes ? `Notes: ${data.notes}` : "",
-      "",
-      "Next: send the client a payment request with your bank details or payment link.",
-      `Client view: ${bookingUrl}`,
-    ]
-      .filter((lineText) => lineText !== "")
-      .join("\n"),
+    subject: `New booking: ${data.customer.name} · ${formatInStudioTz(data.startAt, "MMM d, yyyy", "en")} · ${data.reference}`,
+    ...body,
     attachments: [attachment],
-  };
-  await sendEach(toClient, () => sendEmail(studioAlert));
+  });
 }
 
 /**
