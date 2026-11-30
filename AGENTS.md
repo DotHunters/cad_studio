@@ -180,7 +180,8 @@ pnpm photos           # assets/ originals → compressed WebP in public/photos +
 - Filter tabs by category.
 - Each card: name, category, "from $X CAD", hours included, photographers included, key inclusions, CTA buttons **Customize quote** (prefills quote form) and **Book**.
 - Detail page: full inclusions/exclusions, deliverables (no. of edited images, turnaround, online gallery, prints/album), package images, FAQs, add-ons available, terms summary.
-- Package images (`Image.packageId`, consented only): shown near the top, uncropped; the first one is the **poster** (full width) and the page's link-preview picture, served fitted into 1200×630 by `/og/packages/<slug>/<imageId>.jpg`. `/seasonal` shares the first live offer's poster. Admins upload or attach them on the package's edit page or in Admin → Images (direct upload, no project needed; "Show in the gallery" is off by default).
+- Optional **cover** (`Package.coverImageId`, one of the package's images): a wide cropped banner with the title, set with **Use as cover** in admin; never used as the poster.
+- Package images (`Image.packageId`, consented only): shown near the top, uncropped; the first one besides the cover is the **poster** (full width) and the page's link-preview picture, served fitted into 1200×630 by `/og/packages/<slug>/<imageId>.jpg`. `/seasonal` shares the first live offer's poster. Admins upload or attach them on the package's edit page or in Admin → Images (direct upload, no project needed; "Show in the gallery" is off by default).
 - Packages are DB-driven (admin-editable). No hardcoded prices in components.
 
 ### 6.3 Portfolio `/portfolio`, `/portfolio/[slug]`
@@ -259,7 +260,7 @@ pnpm photos           # assets/ originals → compressed WebP in public/photos +
 ### 6.12 Seasonal offers `/seasonal`
 - One service with slug `seasonal` (created in Admin → Services; rename it each season). Its packages are the offers. Optional `Package.regularPriceCents` (struck through on cards, display only — clients are charged the starting price) and `Package.offerEndsAt` (entered as a date; live until the end of that day, Toronto time).
 - An offer is **live** when the package is active, its service is not archived and `offerEndsAt` is empty or not yet past (`src/lib/seasonal/offer.ts`). Applied after the cached reads in `getActivePackages`, `getPackageBySlug` and `getPricingContext`, so ended offers disappear from the site and cannot be priced or booked.
-- Home: `SeasonalBookingStrip` directly after the hero; renders nothing when no offer is live. `/seasonal` returns 404 and leaves the sitemap in that case. Both revalidate hourly.
+- Home: `SeasonalBookingStrip` directly after the hero: the poster of the first live package that has one, beside a short list (name, price, Book); **View all** opens the package page when there is only one seasonal package, else `/seasonal`. It renders nothing when no offer is live. `/seasonal` returns 404 and leaves the sitemap in that case. Both revalidate hourly.
 - The `/seasonal` search title is the service name plus "in Toronto" (unless the name already says Toronto) and its meta description is the service description, in the page's language.
 - A seasonal package with options shows one card per option (home and `/seasonal`), each booking `/book?package=<slug>&tier=<key>`. Options have no regular price: for a struck-through price, make each offer its own package.
 - Booking uses the normal wizard (`/book?package=<slug>`), availability and deposit rules.

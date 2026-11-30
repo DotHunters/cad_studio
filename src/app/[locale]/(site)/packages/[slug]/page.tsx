@@ -8,6 +8,7 @@ import ReactMarkdown from "react-markdown";
 import { JsonLd } from "@/components/site/json-ld";
 import { Accent } from "@/components/site/section-heading";
 import { LightboxGrid } from "@/components/gallery/lightbox-grid";
+import { PackageCover } from "@/components/packages/package-cover";
 import { PackageTierCard } from "@/components/packages/package-tier-card";
 import { buttonVariants } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
@@ -16,6 +17,7 @@ import { parseFaqs } from "@/lib/content";
 import { isPricingConfirmed } from "@/lib/flags";
 import { localize } from "@/lib/localize";
 import { formatCAD } from "@/lib/money";
+import { splitCover } from "@/lib/package-images";
 import { startingPriceCents } from "@/lib/pricing/options";
 import { serviceJsonLd } from "@/lib/seo/json-ld";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -30,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const pkg = await getPackageBySlug(slug);
   if (!pkg) return {};
-  const poster = pkg.images[0];
+  const poster = splitCover(pkg.images, pkg.coverImageId).others[0];
   return pageMetadata({
     locale,
     path: `/packages/${slug}`,
@@ -65,6 +67,7 @@ export default async function PackageDetailPage({ params }: Props) {
     locale,
   );
   const faqs = parseFaqs(pkg.faqs);
+  const { cover, others: images } = splitCover(pkg.images, pkg.coverImageId);
 
   const unitLabel = {
     FLAT: "",
@@ -130,37 +133,48 @@ export default async function PackageDetailPage({ params }: Props) {
         </ol>
       </nav>
 
+      {cover && (
+        <PackageCover
+          image={cover}
+          alt={localize(cover.alt, cover.altFr, locale)}
+          eyebrow={categoryName}
+          title={name}
+        />
+      )}
+
       <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_380px]">
         <div>
-          <p className="text-gold-text text-xs font-semibold tracking-[0.2em] uppercase">
-            {categoryName}
-          </p>
-          <h1 className="mt-3 text-5xl leading-tight sm:text-6xl">{name}</h1>
-          <p className="text-muted-foreground mt-4 text-lg">
+          {!cover && (
+            <>
+              <p className="text-gold-text text-xs font-semibold tracking-[0.2em] uppercase">
+                {categoryName}
+              </p>
+              <h1 className="mt-3 text-5xl leading-tight sm:text-6xl">{name}</h1>
+            </>
+          )}
+          <p className={cn("text-muted-foreground text-lg", !cover && "mt-4")}>
             {localize(pkg.summary, pkg.summaryFr, locale)}
           </p>
-          {pkg.images.length > 0 && (
+          {images.length > 0 && (
             <section aria-labelledby="images-title" className="mt-8">
               <h2 id="images-title" className="sr-only">
                 {t("PackageDetail.gallery")}
               </h2>
               {/* The first image is the poster: full width and never cropped. */}
               <LightboxGrid
-                images={pkg.images.map(
-                  ({ id, publicId, width, height, blurDataUrl, ...image }) => ({
-                    id,
-                    publicId,
-                    width,
-                    height,
-                    blurDataUrl,
-                    alt: localize(image.alt, image.altFr, locale),
-                  }),
-                )}
+                images={images.map(({ id, publicId, width, height, blurDataUrl, ...image }) => ({
+                  id,
+                  publicId,
+                  width,
+                  height,
+                  blurDataUrl,
+                  alt: localize(image.alt, image.altFr, locale),
+                }))}
                 className="grid max-w-xl grid-cols-2 items-start gap-3 sm:grid-cols-3 [&>li:first-child]:col-span-full"
                 itemClassName="bg-muted overflow-hidden rounded-lg"
                 imageClassName="h-auto w-full"
                 sizes="(min-width: 640px) 576px, 100vw"
-                priorityCount={1}
+                priorityCount={cover ? 0 : 1}
               />
             </section>
           )}

@@ -1,24 +1,32 @@
 "use client";
 
-import { Star, X } from "lucide-react";
+import { ImageIcon, ImageOff, Star, X } from "lucide-react";
 import { useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { ActionResult } from "@/lib/admin/action-result";
-import { removePackageImage, setPackagePoster } from "@/server/actions/admin/package-images";
+import {
+  removePackageCover,
+  removePackageImage,
+  setPackageCover,
+  setPackagePoster,
+} from "@/server/actions/admin/package-images";
 
-/** "Make poster" and "Remove" for one image of a package. */
+/** Poster, cover and removal buttons for one image of a package. */
 export function PackageImageButtons({
   packageId,
   imageId,
   alt,
   canBePoster,
+  cover,
 }: {
   packageId: string;
   imageId: string;
   alt: string;
   /** False for the current poster and for images hidden for lack of consent. */
   canBePoster: boolean;
+  /** "remove" on the current cover, "set" on images that may become it, else null. */
+  cover: "set" | "remove" | null;
 }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -42,6 +50,30 @@ export function PackageImageButtons({
           onClick={run(setPackagePoster)}
         >
           <Star aria-hidden /> Make poster
+        </Button>
+      )}
+      {cover === "set" && (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={pending}
+          aria-label={`Use as cover: ${alt}`}
+          onClick={run(setPackageCover)}
+        >
+          <ImageIcon aria-hidden /> Use as cover
+        </Button>
+      )}
+      {cover === "remove" && (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={pending}
+          aria-label={`Remove cover: ${alt}`}
+          onClick={run(removePackageCover)}
+        >
+          <ImageOff aria-hidden /> Remove cover
         </Button>
       )}
       <Button

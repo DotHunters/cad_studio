@@ -84,6 +84,23 @@ test("marketing images show on the package page and in link previews", async ({
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
 
+  // A cover becomes the banner and leaves the grid; the poster and shared picture stay.
+  await page.goto(`/admin/packages/${pkg.id}`);
+  await page.getByRole("button", { name: `Use as cover: ${SECOND.alt}` }).click();
+  await expect(page.getByRole("button", { name: `Remove cover: ${SECOND.alt}` })).toBeVisible();
+  await page.goto(`/en/packages/${SLUG}`);
+  const banner = page.locator(`article header img[alt="${SECOND.alt}"]`);
+  await expect(banner).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(NAME);
+  await expect(thumbnails).toHaveCount(1);
+  await expect(shareTag(page)).toHaveAttribute("content", new RegExp(`${firstId}\\.jpg$`));
+  await page.goto(`/admin/packages/${pkg.id}`);
+  await page.getByRole("button", { name: `Remove cover: ${SECOND.alt}` }).click();
+  await expect(page.getByRole("button", { name: `Use as cover: ${SECOND.alt}` })).toBeVisible();
+  await page.goto(`/en/packages/${SLUG}`);
+  await expect(banner).toHaveCount(0);
+  await expect(thumbnails).toHaveCount(2);
+
   // A new poster changes the order and the shared picture.
   await page.goto(`/admin/packages/${pkg.id}`);
   await expect(page.getByRole("heading", { name: "Marketing images (2)" })).toBeVisible();

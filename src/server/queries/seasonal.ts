@@ -2,6 +2,7 @@ import "server-only";
 
 import type { Locale } from "@/config/site";
 import { localize } from "@/lib/localize";
+import { splitCover } from "@/lib/package-images";
 import { SEASONAL_SERVICE_SLUG } from "@/lib/seasonal/offer";
 import { shareImage } from "@/lib/seo/share-image";
 import { getActivePackages, getPackageBySlug } from "@/server/queries/packages";
@@ -31,11 +32,20 @@ export async function getSeasonalOffers() {
 
 export type SeasonalOffers = NonNullable<Awaited<ReturnType<typeof getSeasonalOffers>>>;
 
-/** The link-preview picture for the season: the poster of the first live offer that has one. */
-export async function getSeasonShareImage(packages: readonly { slug: string }[], locale: Locale) {
+/** The poster of the first live offer that has one, and which package it belongs to. */
+export async function getSeasonPoster(packages: readonly { slug: string }[]) {
   for (const { slug } of packages) {
-    const poster = (await getPackageBySlug(slug))?.images[0];
-    if (poster) return shareImage(slug, poster.id, localize(poster.alt, poster.altFr, locale));
+    const pkg = await getPackageBySlug(slug);
+    const image = pkg && splitCover(pkg.images, pkg.coverImageId).others[0];
+    if (image) return { slug, image };
   }
-  return undefined;
+  return null;
+}
+
+/** The link-preview picture for the season. */
+export async function getSeasonShareImage(packages: readonly { slug: string }[], locale: Locale) {
+  const poster = await getSeasonPoster(packages);
+  if (!poster) return undefined;
+  const { slug, image } = poster;
+  return shareImage(slug, image.id, localize(image.alt, image.altFr, locale));
 }

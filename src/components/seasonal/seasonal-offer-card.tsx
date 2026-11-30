@@ -5,6 +5,7 @@ import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/config/site";
 import { Link } from "@/i18n/navigation";
 import { formatCAD } from "@/lib/money";
+import { bookQuery } from "@/lib/seasonal/cards";
 import { cn } from "@/lib/utils";
 
 const MAX_INCLUSIONS = 5;
@@ -97,7 +98,7 @@ export function SeasonalOfferCard({
       <Link
         href={{
           pathname: "/book",
-          query: tierKey ? { package: packageSlug, tier: tierKey } : { package: packageSlug },
+          query: bookQuery(packageSlug, tierKey),
         }}
         aria-describedby={headingId}
         className={cn(buttonVariants({ size: "cta" }), "mt-6")}
