@@ -120,6 +120,8 @@ model Package {
   regularPriceCents Int?
   /// Last moment the package can be shown and booked (end of its last day, studio time). Null = no end.
   offerEndsAt       DateTime?
+  /// One of `images`, shown as the wide banner on the package page; ignored if it isn't one.
+  coverImageId      String?
   includedHours     Int
   includedShooters  Int           @default(1)
   editedImages      Int?

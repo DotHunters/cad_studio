@@ -61,7 +61,7 @@ export function SiteFooter() {
       <div className="border-paper/15 border-t">
         <div className="text-paper/70 mx-auto flex max-w-7xl flex-col gap-2 px-4 py-4 text-xs sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>{t("Footer.rights", { year })}</p>
-          <ul className="flex gap-4">
+          <ul className="flex flex-wrap gap-x-4 gap-y-1">
             {legalNav.map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className="hover:text-gold-light">

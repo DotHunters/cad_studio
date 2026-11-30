@@ -45,6 +45,10 @@ export type SeasonalCard = {
   offerEndsAt: Date | string | null;
 };
 
+/** The booking link's query for a card: the package, and its option when it has one. */
+export const bookQuery = (packageSlug: string, tierKey: string | null) =>
+  tierKey ? { package: packageSlug, tier: tierKey } : { package: packageSlug };
+
 const localizeList = (english: string[], french: string[], locale: Locale) =>
   localize(english, french.length > 0 ? french : null, locale);
 

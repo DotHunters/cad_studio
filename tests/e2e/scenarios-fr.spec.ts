@@ -90,7 +90,7 @@ test.describe("scénarios clés en français", () => {
     await page.getByLabel("Nom", { exact: true }).fill("Client Test");
     await page.getByLabel("Courriel", { exact: true }).fill(emailFor(testInfo));
     await page.getByLabel(/Virement bancaire/).check();
-    await page.getByRole("checkbox", { name: /J’accepte les conditions d’utilisation/ }).check();
+    await page.getByRole("checkbox", { name: /J’accepte les conditions générales/ }).check();
     await page.getByRole("checkbox", { name: /J’ai lu la politique de confidentialité/ }).check();
     await next(page).click();
     await page.getByRole("button", { name: "Demander la réservation" }).click();

@@ -20,6 +20,7 @@ const STATIC_PATHS = [
   "/contact",
   "/privacy",
   "/terms",
+  "/cancellation-policy",
 ];
 
 // Regenerate hourly so new or renamed packages appear without a deploy.

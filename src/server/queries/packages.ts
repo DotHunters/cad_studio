@@ -2,7 +2,6 @@ import "server-only";
 
 import { unstable_cache } from "next/cache";
 
-import { parseLocalizedText } from "@/lib/content";
 import { db } from "@/lib/db";
 import { filterLive, isOfferLive } from "@/lib/seasonal/offer";
 import { CACHE_TAGS, CONTENT_REVALIDATE_SECONDS } from "@/server/cache";
@@ -78,17 +77,11 @@ export async function getPackageBySlug(slug: string) {
 
 export type PackageDetail = NonNullable<Awaited<ReturnType<typeof getPackageBySlug>>>;
 
-/** Booking terms shown on package pages: deposit % and the localized cancellation policy. */
+/** Booking terms shown on package pages: the deposit %. */
 export const getBookingTerms = unstable_cache(
   async () => {
-    const [deposit, policy] = await Promise.all([
-      db.pricingRule.findUnique({ where: { key: "DEPOSIT_PCT" } }),
-      db.siteSetting.findUnique({ where: { key: "CANCELLATION_POLICY" } }),
-    ]);
-    return {
-      depositPct: typeof deposit?.value === "number" ? deposit.value : null,
-      cancellationPolicy: parseLocalizedText(policy?.value),
-    };
+    const deposit = await db.pricingRule.findUnique({ where: { key: "DEPOSIT_PCT" } });
+    return { depositPct: typeof deposit?.value === "number" ? deposit.value : null };
   },
   ["packages:booking-terms"],
   { tags: [CACHE_TAGS.packages, CACHE_TAGS.settings], revalidate: CONTENT_REVALIDATE_SECONDS },

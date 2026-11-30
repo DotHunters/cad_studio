@@ -36,6 +36,11 @@ export const packageOptions = async () =>
     })
   ).map((pkg) => ({ value: pkg.id, label: pkg.name }));
 
+/** The id of the image chosen as a package's cover, if any. */
+export const getPackageCoverId = async (packageId: string) =>
+  (await db.package.findUnique({ where: { id: packageId }, select: { coverImageId: true } }))
+    ?.coverImageId ?? null;
+
 /** One package's images for its edit page, poster first. */
 export const listPackageImages = (packageId: string) =>
   db.image.findMany({

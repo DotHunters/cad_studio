@@ -17,6 +17,7 @@ export const mainNav: NavItem[] = [
 export const legalNav: NavItem[] = [
   { key: "privacy", href: "/privacy" },
   { key: "terms", href: "/terms" },
+  { key: "cancellation", href: "/cancellation-policy" },
 ];
 
 export const ctaNav = {

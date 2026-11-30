@@ -90,7 +90,8 @@
     "getQuote": "Get a Quote",
     "bookDate": "Book a Date",
     "privacy": "Privacy",
-    "terms": "Terms"
+    "terms": "Terms",
+    "cancellation": "Cancellation"
   },
   "Footer": {
     "tagline": "Capturing moments, creating relationships, building memories.",
@@ -106,7 +107,7 @@
     "metaTitle": "Seasonal offers",
     "metaDescription": "Limited-time seasonal photoshoot packages for couples, families and small events, with offer prices and online booking.",
     "eyebrow": "Limited seasonal offer",
-    "viewAll": "See all seasonal offers",
+    "viewAll": "View all",
     "book": "Book this offer",
     "offerBadge": "Offer",
     "regularPrice": "Regular price",
@@ -159,6 +160,7 @@
     "faqs": "Frequently asked questions",
     "terms": "Booking terms",
     "deposit": "A {percent}% deposit confirms your date.",
+    "cancellationLink": "Read our full cancellation policy",
     "seePortfolio": "See {category} in our portfolio",
     "ctaTitle": "Make it <accent>yours</accent>",
     "ctaBody": "Adjust hours, photographers and add-ons to see your price instantly.",
@@ -386,10 +388,12 @@
   "Legal": {
     "privacyTitle": "Privacy policy",
     "privacyDescription": "How CAD Studio Photography collects, uses and protects your personal information under PIPEDA, Québec Law 25 and CASL.",
-    "termsTitle": "Terms of service",
+    "termsTitle": "Terms and conditions",
     "termsDescription": "Terms for using the CAD Studio Photography website and booking our photography services.",
     "lastUpdated": "Last updated {date}",
     "draftNotice": "Draft — this page is pending legal review and may change before launch.",
+    "cancellationTitle": "Cancellation policy",
+    "cancellationDescription": "How cancellations, rescheduling, deposits and refunds work when you book CAD Studio Photography.",
     "eyebrow": "Legal"
   },
   "Portfolio": {
@@ -647,7 +651,7 @@
     "payBankHint": "We'll email you the bank details.",
     "payCash": "Cash",
     "payCashHint": "Arrange a time to pay in person.",
-    "consentTerms": "I agree to the <terms>terms of service</terms>.",
+    "consentTerms": "I agree to the <terms>terms and conditions</terms> and the <cancellation>cancellation policy</cancellation>.",
     "consentPrivacy": "I've read the <privacy>privacy policy</privacy> and agree to CAD Studio Photography using my details to manage this booking.",
     "marketing": "Send me occasional news and offers from CAD Studio Photography (optional). You can unsubscribe at any time.",
     "reviewTitle": "Review your booking",

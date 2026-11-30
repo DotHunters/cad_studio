@@ -110,7 +110,8 @@ pnpm photos           # assets/ originals → compressed WebP in public/photos +
 │   │   │   ├── contact/page.tsx
 │   │   │   ├── events/page.tsx           # Events by CAD
 │   │   │   ├── privacy/page.tsx
-│   │   │   └── terms/page.tsx
+│   │   │   ├── terms/page.tsx
+│   │   │   └── cancellation-policy/page.tsx  # full policy; admin CANCELLATION_POLICY = short summary
 │   │   ├── admin/                        # protected
 │   │   │   ├── page.tsx                  # dashboard
 │   │   │   ├── bookings/ quotes/ packages/ pricing/
@@ -179,7 +180,8 @@ pnpm photos           # assets/ originals → compressed WebP in public/photos +
 - Filter tabs by category.
 - Each card: name, category, "from $X CAD", hours included, photographers included, key inclusions, CTA buttons **Customize quote** (prefills quote form) and **Book**.
 - Detail page: full inclusions/exclusions, deliverables (no. of edited images, turnaround, online gallery, prints/album), package images, FAQs, add-ons available, terms summary.
-- Package images (`Image.packageId`, consented only): shown near the top, uncropped; the first one is the **poster** (full width) and the page's link-preview picture, served fitted into 1200×630 by `/og/packages/<slug>/<imageId>.jpg`. `/seasonal` shares the first live offer's poster. Admins upload or attach them on the package's edit page or in Admin → Images (direct upload, no project needed; "Show in the gallery" is off by default).
+- Optional **cover** (`Package.coverImageId`, one of the package's images): a wide cropped banner with the title, set with **Use as cover** in admin; never used as the poster.
+- Package images (`Image.packageId`, consented only): shown near the top, uncropped; the first one besides the cover is the **poster** (full width) and the page's link-preview picture, served fitted into 1200×630 by `/og/packages/<slug>/<imageId>.jpg`. `/seasonal` shares the first live offer's poster. Admins upload or attach them on the package's edit page or in Admin → Images (direct upload, no project needed; "Show in the gallery" is off by default).
 - Packages are DB-driven (admin-editable). No hardcoded prices in components.
 
 ### 6.3 Portfolio `/portfolio`, `/portfolio/[slug]`
@@ -258,7 +260,7 @@ pnpm photos           # assets/ originals → compressed WebP in public/photos +
 ### 6.12 Seasonal offers `/seasonal`
 - One service with slug `seasonal` (created in Admin → Services; rename it each season). Its packages are the offers. Optional `Package.regularPriceCents` (struck through on cards, display only — clients are charged the starting price) and `Package.offerEndsAt` (entered as a date; live until the end of that day, Toronto time).
 - An offer is **live** when the package is active, its service is not archived and `offerEndsAt` is empty or not yet past (`src/lib/seasonal/offer.ts`). Applied after the cached reads in `getActivePackages`, `getPackageBySlug` and `getPricingContext`, so ended offers disappear from the site and cannot be priced or booked.
-- Home: `SeasonalBookingStrip` directly after the hero; renders nothing when no offer is live. `/seasonal` returns 404 and leaves the sitemap in that case. Both revalidate hourly.
+- Home: `SeasonalBookingStrip` directly after the hero: the poster of the first live package that has one, beside a short list (name, price, Book); **View all** opens the package page when there is only one seasonal package, else `/seasonal`. It renders nothing when no offer is live. `/seasonal` returns 404 and leaves the sitemap in that case. Both revalidate hourly.
 - The `/seasonal` search title is the service name plus "in Toronto" (unless the name already says Toronto) and its meta description is the service description, in the page's language.
 - A seasonal package with options shows one card per option (home and `/seasonal`), each booking `/book?package=<slug>&tier=<key>`. Options have no regular price: for a struck-through price, make each offer its own package.
 - Booking uses the normal wizard (`/book?package=<slug>`), availability and deposit rules.
@@ -489,7 +491,7 @@ Implemented in `src/lib/pricing/calculate-quote.ts` (+ `holidays.ts` for Ontario
 
 Return an itemized `lineItems[]` so the UI can render the breakdown. Round each line to whole cents using banker-safe integer math.
 
-**All prices, rules, deposit % and the cancellation policy are owner-managed from the admin dashboard** (`Package`, `AddOn`, `PricingRule`, `SiteSetting`). Seeds are only starting values; nothing pricing-related may be hardcoded.
+**All prices, rules and the deposit % are owner-managed from the admin dashboard** (`Package`, `AddOn`, `PricingRule`, `SiteSetting`). The cancellation policy is the `/cancellation-policy` page (`content/legal/cancellation.{en,fr}.md`); package pages and the booking consent link to it. Seeds are only starting values; nothing pricing-related may be hardcoded.
 
 **Seed values (starting values — owner edits in admin):**
 
@@ -671,7 +673,7 @@ At the end of each milestone: update the checklist below and summarize what chan
 
 ## 16. Open questions for the owner (ask before finalizing)
 
-Live tracker: `docs/loop/OPEN_QUESTIONS.md`. Answered so far: studio in Scarborough, ON (`America/Toronto`); prices/deposit/cancellation policy managed in admin; travel 40 km free + $0.70/km; capacity 3 photographers/day; logo file exists; bilingual EN/FR at launch; deposits by bank transfer or cash (offline).
+Live tracker: `docs/loop/OPEN_QUESTIONS.md`. Answered so far: studio in Scarborough, ON (`America/Toronto`); prices/deposit managed in admin (the cancellation policy is a page in `content/legal/`); travel 40 km free + $0.70/km; capacity 3 photographers/day; logo file exists; bilingual EN/FR at launch; deposits by bank transfer or cash (offline).
 
 Also answered: brand name is **"CAD Studio Photography"** (2026-10-03; was "Cad Studio"); studio story and stats (est. 2014, 2,000+ events, Canada + Sri Lanka); no public street address; dummy domain and dummy (clearly sample) clients for now; PST in BC/MB/SK unknown → GST only until confirmed; admin emails bank details or a payment link manually; agents write the French, a tester reviews it before launch.
 

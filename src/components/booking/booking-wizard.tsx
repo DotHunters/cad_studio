@@ -312,7 +312,7 @@ export function BookingWizard({
     ? formatInStudioTz(`${values.eventDate}T12:00:00Z`, "PPPP", locale)
     : null;
 
-  const consentLink = (href: "/terms" | "/privacy") =>
+  const consentLink = (href: "/terms" | "/privacy" | "/cancellation-policy") =>
     function ConsentLink(chunks: ReactNode) {
       return (
         <Link href={href} className="text-gold-text underline underline-offset-4" target="_blank">
@@ -632,6 +632,7 @@ export function BookingWizard({
                     <span>
                       {t.rich(`Book.${field}`, {
                         terms: consentLink("/terms"),
+                        cancellation: consentLink("/cancellation-policy"),
                         privacy: consentLink("/privacy"),
                       })}
                     </span>
