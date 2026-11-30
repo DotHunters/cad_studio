@@ -45,7 +45,7 @@ export async function GET(
     location: booking.venue ?? undefined,
     url: adminUrl,
     organizerName: siteConfig.name,
-    organizerEmail: siteConfig.contact.bookingsEmail,
+    organizerEmail: siteConfig.contact.email,
     now: new Date(),
     status: ICS_STATUS[booking.status],
   });

@@ -9,8 +9,8 @@ is ready. Open questions are tracked in `docs/loop/OPEN_QUESTIONS.md` (Q-numbers
 | Setting | What it's for | Notes |
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | Real domain (Q6), e.g. `https://www.your-domain.com` | Used in links, emails, the sitemap and canonicals; redeploy after changing it. Use the exact address visitors land on (with or without `www`). If unset on production, the build uses Vercel's production domain (`VERCEL_PROJECT_PRODUCTION_URL`) and fails if there is none; the dummy `https://cadstudio.example` is only for local and preview builds. |
-| `EMAIL_FROM`, `ADMIN_NOTIFY_EMAIL` | Sender and studio inbox | Domain must be verified in Resend. |
-| `RESEND_API_KEY` | All emails to clients and the studio | Without it nothing is sent in production. |
+| `SMTP_USER`, `SMTP_PASSWORD` | All emails to clients and the studio, sent through Gmail | The Gmail address and a Google **app password** (needs 2-Step Verification), not the account password. Changing the Google password revokes it. Without both nothing is sent in production. Gmail limits daily sending (about 500 recipients for a free account). `SMTP_HOST` / `SMTP_PORT` are only for another provider. |
+| `EMAIL_FROM`, `ADMIN_NOTIFY_EMAIL` | Sender name and studio inbox (both optional) | Gmail only sends as `SMTP_USER` or a verified "Send mail as" alias. Alerts go to the studio contact email by default. |
 | `AUTH_SECRET`, `LINK_TOKEN_SECRET`, `CRON_SECRET` | Sessions, signed client links, the daily hold-release job | Long random values; never reuse the local ones. |
 | `SUPER_ADMIN_EMAIL`, `SUPER_ADMIN_PASSWORD` | The owner's super admin sign-in (Q17) | Password ≥ 12 characters (e.g. `openssl rand -base64 24`). Sign in at `/admin/sign-in`, then add staff and admins in **Admin → Team** with temporary passwords. |
 | `UPSTASH_REDIS_REST_URL` / `_TOKEN` | Rate limiting on public forms | Free tier is enough. |
