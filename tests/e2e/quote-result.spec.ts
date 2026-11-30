@@ -70,6 +70,16 @@ test.describe("private quote page", () => {
     expect((await request.get(`/en/quote/${neighbour}?t=${token}`)).status()).toBe(404);
   });
 
+  test("downloads the quote as a PDF", async ({ page, request }, testInfo) => {
+    const { reference } = await createQuote(page, uniqueEmail("pdf", testInfo.project.name));
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("link", { name: "Download PDF" }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe(`${reference}.pdf`);
+    expect((await request.get(`/api/quotes/${reference}/pdf`)).status()).toBe(404);
+  });
+
   test("is never indexed", async ({ page }, testInfo) => {
     await createQuote(page, uniqueEmail("robots", testInfo.project.name));
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);

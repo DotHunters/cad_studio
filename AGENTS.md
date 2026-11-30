@@ -210,6 +210,7 @@ pnpm photos           # assets/ originals → compressed WebP in public/photos +
   8. Contact details
 - **Live price breakdown** updates as the user edits (computed client-side with the same pure function used on the server).
 - On submit: server recomputes the price (never trust the client total), saves a `Quote` with a reference `CAD-Q-YYYY-####`, emails the client a summary with the quote attached as a PDF (client's locale; also on admin re-send; the email still goes if the PDF fails), and emails the studio an alert with a link to the quote in admin.
+- The private quote page offers **Download PDF** (`/api/quotes/[reference]/pdf`, same signature as the page, in the page's language), also for expired or cancelled quotes (the PDF says so).
 - Quote valid for **14 days** (configurable).
 - CTA on result: **Book this quote** → booking flow prefilled.
 - Show clearly: "Estimate only. Final price confirmed by CAD Studio Photography."
@@ -221,7 +222,7 @@ pnpm photos           # assets/ originals → compressed WebP in public/photos +
 - Step 4: contact details + consent checkboxes (terms, privacy, optional marketing).
 - Step 5: review & submit → status `PENDING`. Client chooses deposit payment method: **bank transfer** or **cash**.
 - **Payment (MVP, offline, admin-driven):** no online checkout on the site. The automatic confirmation email shows the deposit amount and says payment details will follow by email. Admin then uses **Send payment request** on the booking: an email (client's locale) prefilled from the admin-editable `SiteSetting` `PAYMENT_INSTRUCTIONS` (bank details — never hardcoded), with an optional **payment link** URL field the admin pastes in. Sets `paymentRequestedAt`. Admin records the deposit (method, amount, date) → status `CONFIRMED`. (Phase 2: Stripe deposit → `CONFIRMED` automatically.)
-- Booking reference `CAD-B-YYYY-####`. Confirmation email to client + admin (with `.ics`). The client's email body lists the booking: date/time, event type, package, venue, photographers, guests, total, deposit, payment method and notes (no PDF). The studio alert links to the booking in admin and is sent even if the client's email fails (same for quotes).
+- Booking reference `CAD-B-YYYY-####`. Confirmation email to client + admin (with `.ics`). The client's email body lists the booking: date/time, event type, package, venue, photographers, guests, total, deposit, payment method and notes (no PDF). The studio alert links to the booking in admin and is sent even if the client's email fails (same for quotes). Both studio alerts are one designed, English-only HTML email with a plain-text copy (`StudioAlertEmail`): "Open in dashboard" button, totals, event, client (email/phone links), reply goes to the client; subject `New booking|quote: client · date|total · reference`.
 - Prevent double booking with a DB transaction and capacity check (see §8).
 - Clients can request reschedule/cancel via a signed link in the email (no client accounts needed in MVP).
 

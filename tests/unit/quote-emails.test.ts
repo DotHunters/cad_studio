@@ -103,6 +103,38 @@ describe("sendQuoteEmails", () => {
     expect(studioMail().to).toBe("studio@cadstudio.example");
   });
 
+  it("leads the studio subject with the client, the total and the reference", async () => {
+    await sendQuoteEmails(data);
+    expect(studioMail().subject).toBe("New quote: Alex Martin · $3,164.00 CAD · CAD-Q-2026-0001");
+  });
+
+  it("gives the studio a designed email with the price breakdown", async () => {
+    await sendQuoteEmails({
+      ...data,
+      quote: {
+        ...data.quote,
+        lineItems: [{ kind: "base", amountCents: 280000 }],
+        taxLines: [{ code: "HST", rate: "13%", amountCents: 36400 }],
+      },
+    });
+    const { html, text } = studioMail();
+    expect(html).toContain('href="https://cadstudio.example/admin/quotes/CAD-Q-2026-0001"');
+    for (const part of ["Open in dashboard", "$2,800.00", "HST (13%)", "$364.00", "$3,164.00"]) {
+      expect(html).toContain(part);
+    }
+    expect(text).toContain("HST (13%): $364.00 CAD");
+    expect(html).not.toContain("Custom travel quote needed");
+  });
+
+  it("warns the studio when travel needs a custom quote", async () => {
+    await sendQuoteEmails({
+      ...data,
+      quote: { ...data.quote, flags: { customTravelQuote: true, suggestedPhotographers: null } },
+    });
+    expect(studioMail().html).toContain("Custom travel quote needed");
+    expect(studioMail().text).toContain("Custom travel quote needed");
+  });
+
   it("sends only the client email on an admin re-send", async () => {
     await sendQuoteEmails({ ...data, notifyStudio: false });
     expect(sendEmail).toHaveBeenCalledTimes(1);

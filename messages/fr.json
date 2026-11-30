@@ -609,6 +609,7 @@
     "validUntil": "Valide jusqu’au {date}",
     "expired": "Ce devis a expiré le {date}. Les prix ont peut-être changé — créez un nouveau devis pour obtenir les tarifs actuels.",
     "book": "Réserver ce devis",
+    "downloadPdf": "Télécharger le PDF",
     "newQuote": "Créer un nouveau devis",
     "hours": "{count, number} h",
     "cancelled": "Ce devis a été annulé. Écrivez-nous ou créez un nouveau devis aux prix actuels."
