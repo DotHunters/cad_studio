@@ -42,10 +42,9 @@ export const siteConfig = {
   },
   timezone: resolveTimezone(process.env.STUDIO_TIMEZONE),
   contact: {
-    // Owner-supplied (2026-10). Sending addresses stay on the dummy domain until a real one is
-    // verified in Resend (Q6); replies and admin notifications go to `email`.
+    // Owner-supplied (2026-10). Shown on the site, receives admin notifications and organizes
+    // calendar invites. The sending mailbox is set with SMTP_USER.
     email: "cadstudio01@gmail.com",
-    bookingsEmail: "bookings@cadstudio.example",
     phones: [
       { country: "CA", display: "+1 437-223-6197", tel: "+14372236197" },
       { country: "LK", display: "+94 77 184 4347", tel: "+94771844347" },

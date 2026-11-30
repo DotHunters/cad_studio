@@ -5,8 +5,10 @@ import { getTranslations } from "next-intl/server";
 import { createElement } from "react";
 
 import { type Locale, siteConfig } from "@/config/site";
+import { adminRecordUrl } from "@/lib/admin/record-url";
 import { formatInStudioTz } from "@/lib/dates";
 import { adminNotifyAddress, sendEmail } from "@/lib/email/send";
+import { sendEach } from "@/lib/email/send-each";
 import { BookingRequestEmail } from "@/lib/email/templates/booking-request";
 import { buildIcs } from "@/lib/ics";
 import { localize } from "@/lib/localize";
@@ -63,7 +65,7 @@ export async function sendBookingEmails(data: BookingEmailData) {
     location: data.venue,
     url: bookingUrl,
     organizerName: siteConfig.name,
-    organizerEmail: siteConfig.contact.bookingsEmail,
+    organizerEmail: siteConfig.contact.email,
     now: new Date(),
   });
   const attachment = {
@@ -84,11 +86,16 @@ export async function sendBookingEmails(data: BookingEmailData) {
     facts: [
       { label: tConfirmed("status"), value: t("bookingStatus") },
       { label: tConfirmed("when"), value: when },
+      { label: t("eventTypeLabel"), value: category },
       { label: tConfirmed("package"), value: data.packageName },
+      ...(data.venue ? [{ label: t("venueLabel"), value: data.venue }] : []),
+      { label: t("photographersLabel"), value: String(data.photographers) },
+      ...(data.guestCount ? [{ label: t("guestsLabel"), value: String(data.guestCount) }] : []),
       { label: tConfirmed("total"), value: formatCAD(data.totalCents, locale) },
       { label: tConfirmed("deposit"), value: formatCAD(data.depositCents, locale) },
       { label: tConfirmed("payment"), value: payment },
     ],
+    details: data.notes ? { title: t("notesLabel"), text: data.notes } : undefined,
     nextTitle: tConfirmed("nextTitle"),
     nextSteps: [
       data.paymentMethod === "CASH" ? tConfirmed("nextCash") : tConfirmed("nextBank"),
@@ -100,21 +107,23 @@ export async function sendBookingEmails(data: BookingEmailData) {
   });
   const [html, text] = await Promise.all([render(element), render(element, { plainText: true })]);
 
-  await sendEmail({
-    to: data.customer.email,
-    subject: t("bookingSubject", { reference: data.reference }),
-    html,
-    text,
-    attachments: [attachment],
-  });
+  const toClient = () =>
+    sendEmail({
+      to: data.customer.email,
+      subject: t("bookingSubject", { reference: data.reference }),
+      html,
+      text,
+      attachments: [attachment],
+    });
 
   // Studio notification (English, plain text). Next step for the studio: send the payment
   // request from the admin dashboard (task 7.6).
-  await sendEmail({
+  const studioAlert = {
     to: adminNotifyAddress(),
     replyTo: data.customer.email,
     subject: `[${siteConfig.name}] New booking request ${data.reference} — ${formatInStudioTz(data.startAt, "PPP", "en")}`,
     text: [
+      `Open in dashboard: ${adminRecordUrl("bookings", data.reference)}`,
       `Reference: ${data.reference} (PENDING — deposit not yet received)`,
       `Client: ${data.customer.name} <${data.customer.email}>${data.customer.phone ? ` · ${data.customer.phone}` : ""}`,
       `When: ${formatInStudioTz(data.startAt, "PPPP p", "en")} – ${formatInStudioTz(data.endAt, "p", "en")}`,
@@ -130,7 +139,8 @@ export async function sendBookingEmails(data: BookingEmailData) {
       .filter((lineText) => lineText !== "")
       .join("\n"),
     attachments: [attachment],
-  });
+  };
+  await sendEach(toClient, () => sendEmail(studioAlert));
 }
 
 /**
@@ -149,7 +159,7 @@ export async function notifyBookingPlaced(
       token,
       locale,
       customer: { name: request.name, email: request.email, phone: request.phone },
-      category: request.category.toUpperCase(),
+      category: request.category,
       packageName: localize(result.packageName, result.packageNameFr, locale),
       startAt: result.startAt,
       endAt: result.endAt,

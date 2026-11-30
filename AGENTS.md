@@ -51,7 +51,7 @@ Services are admin-managed (`Service` table, Admin → Services: create, edit EN
 | Database | **PostgreSQL** via **Prisma ORM** |
 | Auth (admin only) | **Auth.js (NextAuth v5)** database sessions — email + password (scrypt); a **super admin** from `.env` (`SUPER_ADMIN_EMAIL`/`SUPER_ADMIN_PASSWORD`), who with other admins creates users in Admin → Team; roles `ADMIN`, `STAFF` |
 | Images | **Vercel Blob** for admin uploads (owner decision 2026-10-03, replaces Cloudinary): the browser uploads straight to Blob, `next/image` resizes and serves AVIF/WebP, the image id is the Blob URL. Owner-supplied launch photos: originals in git-ignored `assets/`, optimized to WebP by `pnpm photos` into `public/photos/` (owner decision 2026-10-03) — never commit the originals |
-| Email | **Resend** + React Email templates |
+| Email | **Gmail SMTP** via `nodemailer` (owner decision 2026-11-30, replaces Resend) + React Email templates |
 | Payments (phase 2) | **Stripe** — booking deposits in CAD |
 | Validation | **Zod** (shared between client and server) |
 | Forms | React Hook Form + Zod resolver |
@@ -209,7 +209,7 @@ pnpm photos           # assets/ originals → compressed WebP in public/photos +
   7. Add-ons (see pricing)
   8. Contact details
 - **Live price breakdown** updates as the user edits (computed client-side with the same pure function used on the server).
-- On submit: server recomputes the price (never trust the client total), saves a `Quote` with a reference `CAD-Q-YYYY-####`, emails the client a summary (+ PDF in phase 2), notifies admin.
+- On submit: server recomputes the price (never trust the client total), saves a `Quote` with a reference `CAD-Q-YYYY-####`, emails the client a summary with the quote attached as a PDF (client's locale; also on admin re-send; the email still goes if the PDF fails), and emails the studio an alert with a link to the quote in admin.
 - Quote valid for **14 days** (configurable).
 - CTA on result: **Book this quote** → booking flow prefilled.
 - Show clearly: "Estimate only. Final price confirmed by CAD Studio Photography."
@@ -221,7 +221,7 @@ pnpm photos           # assets/ originals → compressed WebP in public/photos +
 - Step 4: contact details + consent checkboxes (terms, privacy, optional marketing).
 - Step 5: review & submit → status `PENDING`. Client chooses deposit payment method: **bank transfer** or **cash**.
 - **Payment (MVP, offline, admin-driven):** no online checkout on the site. The automatic confirmation email shows the deposit amount and says payment details will follow by email. Admin then uses **Send payment request** on the booking: an email (client's locale) prefilled from the admin-editable `SiteSetting` `PAYMENT_INSTRUCTIONS` (bank details — never hardcoded), with an optional **payment link** URL field the admin pastes in. Sets `paymentRequestedAt`. Admin records the deposit (method, amount, date) → status `CONFIRMED`. (Phase 2: Stripe deposit → `CONFIRMED` automatically.)
-- Booking reference `CAD-B-YYYY-####`. Confirmation email to client + admin.
+- Booking reference `CAD-B-YYYY-####`. Confirmation email to client + admin (with `.ics`). The client's email body lists the booking: date/time, event type, package, venue, photographers, guests, total, deposit, payment method and notes (no PDF). The studio alert links to the booking in admin and is sent even if the client's email fails (same for quotes).
 - Prevent double booking with a DB transaction and capacity check (see §8).
 - Clients can request reschedule/cancel via a signed link in the email (no client accounts needed in MVP).
 
@@ -583,8 +583,11 @@ DATABASE_URL=
 AUTH_SECRET=
 SUPER_ADMIN_EMAIL=                   # super admin: signs in with the password below, creates other users
 SUPER_ADMIN_PASSWORD=                # ≥ 12 characters; never stored in the database
-RESEND_API_KEY=
-EMAIL_FROM="CAD Studio Photography <bookings@cadstudio.example>"   # dummy domain until owner provides one
+SMTP_USER=                           # Gmail address that sends
+SMTP_PASSWORD=                       # Google app password, never the account password
+SMTP_HOST=                           # optional, default smtp.gmail.com
+SMTP_PORT=                           # optional, default 465
+EMAIL_FROM=                          # optional sender; Gmail allows SMTP_USER or its verified aliases
 ADMIN_NOTIFY_EMAIL=
 BLOB_READ_WRITE_TOKEN=               # Vercel Blob: admin photo uploads
 NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=   # optional (older Cloudinary ids only)
@@ -642,7 +645,7 @@ PRICING_CONFIRMED=false
 6. **Reviews** — public list, submission, verified tokens, JSON-LD.
 7. **Admin** — auth, dashboard, CRUD screens, moderation, calendar, CSV export.
 8. **Hardening** — a11y audit, SEO, rate limiting, Turnstile, Lighthouse, e2e tests for quote → book path.
-9. **Phase 2** — Stripe deposits, PDF quotes, client portal for gallery delivery, WhatsApp/SMS reminders. (French moved into MVP — bilingual at launch.)
+9. **Phase 2** — Stripe deposits, client portal for gallery delivery, WhatsApp/SMS reminders. (French moved into MVP — bilingual at launch.)
 
 At the end of each milestone: update the checklist below and summarize what changed.
 

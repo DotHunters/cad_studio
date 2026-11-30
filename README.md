@@ -13,7 +13,7 @@ Website for **CAD Studio Photography** (Collection Art Design), a photography st
 - Vitest for unit tests, Playwright for end-to-end tests
 - pnpm as the package manager
 
-Planned for later milestones: Auth.js, Cloudinary, Resend, Zod and React Hook Form, Turnstile, Upstash rate limiting and Stripe (phase 2).
+Planned for later milestones: Auth.js, Cloudinary, Gmail SMTP email, Zod and React Hook Form, Turnstile, Upstash rate limiting and Stripe (phase 2).
 
 ## Getting started
 

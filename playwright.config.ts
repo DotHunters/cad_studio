@@ -64,6 +64,9 @@ export default defineConfig({
       NEXT_DIST_DIR,
       // Never write to the real photo store from tests (overrides .env.local).
       BLOB_READ_WRITE_TOKEN: "",
+      // Never send real email from tests (overrides .env.local).
+      SMTP_USER: "",
+      SMTP_PASSWORD: "",
       SHOW_SAMPLE_CONTENT: "true",
       CRON_SECRET: "e2e-cron-secret",
       AUTH_SECRET: "e2e-auth-secret-not-for-production-use-0000",

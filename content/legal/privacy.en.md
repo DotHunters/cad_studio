@@ -51,7 +51,7 @@ We do not sell personal information. We share it only with service providers tha
 
 We prefer providers that store data in Canada. Where a provider processes information outside Canada (for example in the United States), it may be subject to the laws of that country.
 
-<!-- TODO(owner/legal): list the actual providers and regions once chosen (hosting, database, Resend, Cloudinary). -->
+<!-- TODO(owner/legal): list the actual providers and regions once chosen (hosting, database, Google Gmail for email, image storage). -->
 
 ## How long we keep it
 

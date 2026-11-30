@@ -5,13 +5,16 @@ import { getTranslations } from "next-intl/server";
 import { createElement } from "react";
 
 import { type Locale, siteConfig } from "@/config/site";
+import { adminRecordUrl } from "@/lib/admin/record-url";
 import { formatInStudioTz } from "@/lib/dates";
 import { adminNotifyAddress, sendEmail } from "@/lib/email/send";
+import { sendEach } from "@/lib/email/send-each";
 import { QuoteSummaryEmail } from "@/lib/email/templates/quote-summary";
 import { formatCAD } from "@/lib/money";
 import type { QuoteResult } from "@/lib/pricing/calculate-quote";
 import { lineItemLabel, type Translate } from "@/lib/pricing/line-labels";
 import { getServiceNames } from "@/server/queries/services";
+import { renderStoredQuotePdf } from "@/server/quotes/stored-quote-pdf";
 
 export type QuoteEmailData = {
   reference: string;
@@ -33,7 +36,10 @@ export type QuoteEmailData = {
   notifyStudio?: boolean;
 };
 
-/** Client summary (in their locale) + admin notification. Failures are logged by the caller. */
+/**
+ * Client summary with the PDF quote (in their locale) + admin notification. Failures are
+ * logged by the caller.
+ */
 export async function sendQuoteEmails(data: QuoteEmailData) {
   const { locale, quote } = data;
   const [t, tQuote, tQuoteEn, serviceName] = await Promise.all([
@@ -85,23 +91,30 @@ export async function sendQuoteEmails(data: QuoteEmailData) {
   };
 
   const element = createElement(QuoteSummaryEmail, props);
-  const [html, text] = await Promise.all([render(element), render(element, { plainText: true })]);
+  const [html, text, attachment] = await Promise.all([
+    render(element),
+    render(element, { plainText: true }),
+    pdfAttachment(data),
+  ]);
 
-  await sendEmail({
-    to: data.customer.email,
-    subject: t("quoteSubject", { reference: data.reference }),
-    html,
-    text,
-  });
+  const toClient = () =>
+    sendEmail({
+      to: data.customer.email,
+      subject: t("quoteSubject", { reference: data.reference }),
+      html,
+      text,
+      ...(attachment && { attachments: [attachment] }),
+    });
 
   // Studio notification: plain text, always in English, reply goes to the client.
-  if (data.notifyStudio === false) return;
+  if (data.notifyStudio === false) return sendEach(toClient);
   const location = [data.city, data.province].filter(Boolean).join(", ");
-  await sendEmail({
+  const studioAlert = {
     to: adminNotifyAddress(),
     replyTo: data.customer.email,
     subject: `[${siteConfig.name}] New quote ${data.reference} — ${formatCAD(quote.totalCents, "en")}`,
     text: [
+      `Open in dashboard: ${adminRecordUrl("quotes", data.reference)}`,
       `Reference: ${data.reference}`,
       `Client: ${data.customer.name} <${data.customer.email}>${data.customer.phone ? ` · ${data.customer.phone}` : ""}`,
       `Event: ${data.category} · ${formatInStudioTz(data.eventStart, "PPP p", "en")} · ${data.durationHours} h`,
@@ -126,5 +139,22 @@ export async function sendQuoteEmails(data: QuoteEmailData) {
     ]
       .filter((lineText) => lineText !== "")
       .join("\n"),
-  });
+  };
+  await sendEach(toClient, () => sendEmail(studioAlert));
+}
+
+/** The quote as a PDF attachment. The email still goes out if it can't be built. */
+async function pdfAttachment({ reference, expiresAt, depositPct }: QuoteEmailData) {
+  try {
+    const pdf = await renderStoredQuotePdf(reference, { expiresAt, depositPct });
+    if (!pdf) throw new Error("Saved quote could not be read");
+    return {
+      filename: `${reference}.pdf`,
+      content: pdf.toString("base64"),
+      contentType: "application/pdf",
+    };
+  } catch (error) {
+    console.error(`[quote] ${reference} PDF failed; emailing without it`, error);
+    return null;
+  }
 }
