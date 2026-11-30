@@ -10,10 +10,17 @@ async function open(page: Page, path: string) {
   await expect(page.locator('form[data-hydrated="true"]')).toBeVisible();
 }
 
-/** Picks the first selectable day in the visible calendar month and returns its label. */
+/**
+ * Picks the first selectable day, moving to the next month when none is left in this one (the
+ * last days of a month fall inside the booking lead time), and returns its label.
+ */
 async function pickFirstAvailableDay(page: Page) {
   await expect(page.getByText("Checking availability…")).toHaveCount(0);
   const day = page.locator(".rdp-day:not(.rdp-disabled):not(.rdp-outside) button").first();
+  if ((await day.count()) === 0) {
+    await page.getByRole("button", { name: "Go to the Next Month" }).click();
+    await expect(page.getByText("Checking availability…")).toHaveCount(0);
+  }
   await expect(day).toBeVisible();
   const label = await day.getAttribute("aria-label");
   await day.click();

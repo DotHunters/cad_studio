@@ -12,7 +12,7 @@ import { PackageTierCard } from "@/components/packages/package-tier-card";
 import { buttonVariants } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import { Link } from "@/i18n/navigation";
-import { parseFaqs, publishableText } from "@/lib/content";
+import { parseFaqs } from "@/lib/content";
 import { isPricingConfirmed } from "@/lib/flags";
 import { localize } from "@/lib/localize";
 import { formatCAD } from "@/lib/money";
@@ -65,7 +65,6 @@ export default async function PackageDetailPage({ params }: Props) {
     locale,
   );
   const faqs = parseFaqs(pkg.faqs);
-  const policy = publishableText(terms.cancellationPolicy?.[locale]);
 
   const unitLabel = {
     FLAT: "",
@@ -306,7 +305,6 @@ export default async function PackageDetailPage({ params }: Props) {
             {terms.depositPct !== null && (
               <p className="mt-3">{t("PackageDetail.deposit", { percent: terms.depositPct })}</p>
             )}
-            {policy && <p className="text-muted-foreground mt-3">{policy}</p>}
             <Link
               href="/cancellation-policy"
               className="text-gold-text mt-3 inline-block underline underline-offset-4"

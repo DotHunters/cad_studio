@@ -490,7 +490,7 @@ Implemented in `src/lib/pricing/calculate-quote.ts` (+ `holidays.ts` for Ontario
 
 Return an itemized `lineItems[]` so the UI can render the breakdown. Round each line to whole cents using banker-safe integer math.
 
-**All prices, rules, deposit % and the cancellation policy are owner-managed from the admin dashboard** (`Package`, `AddOn`, `PricingRule`, `SiteSetting`). Seeds are only starting values; nothing pricing-related may be hardcoded.
+**All prices, rules and the deposit % are owner-managed from the admin dashboard** (`Package`, `AddOn`, `PricingRule`, `SiteSetting`). The cancellation policy is the `/cancellation-policy` page (`content/legal/cancellation.{en,fr}.md`); package pages and the booking consent link to it. Seeds are only starting values; nothing pricing-related may be hardcoded.
 
 **Seed values (starting values — owner edits in admin):**
 
@@ -672,7 +672,7 @@ At the end of each milestone: update the checklist below and summarize what chan
 
 ## 16. Open questions for the owner (ask before finalizing)
 
-Live tracker: `docs/loop/OPEN_QUESTIONS.md`. Answered so far: studio in Scarborough, ON (`America/Toronto`); prices/deposit/cancellation policy managed in admin; travel 40 km free + $0.70/km; capacity 3 photographers/day; logo file exists; bilingual EN/FR at launch; deposits by bank transfer or cash (offline).
+Live tracker: `docs/loop/OPEN_QUESTIONS.md`. Answered so far: studio in Scarborough, ON (`America/Toronto`); prices/deposit managed in admin (the cancellation policy is a page in `content/legal/`); travel 40 km free + $0.70/km; capacity 3 photographers/day; logo file exists; bilingual EN/FR at launch; deposits by bank transfer or cash (offline).
 
 Also answered: brand name is **"CAD Studio Photography"** (2026-10-03; was "Cad Studio"); studio story and stats (est. 2014, 2,000+ events, Canada + Sri Lanka); no public street address; dummy domain and dummy (clearly sample) clients for now; PST in BC/MB/SK unknown → GST only until confirmed; admin emails bank details or a payment link manually; agents write the French, a tester reviews it before launch.
 

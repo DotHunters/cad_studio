@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseFaqs, parseLocalizedText, publishableText } from "@/lib/content";
+import { parseFaqs, parseLocalizedText } from "@/lib/content";
 
 describe("parseLocalizedText", () => {
   it("reads { en, fr }", () => {
@@ -30,20 +30,5 @@ describe("parseFaqs", () => {
     ]);
     expect(parseFaqs({})).toEqual([]);
     expect(parseFaqs(undefined)).toEqual([]);
-  });
-});
-
-describe("publishableText", () => {
-  it("passes real text through, trimmed", () => {
-    expect(publishableText("  Full refund up to 30 days before.  ")).toBe(
-      "Full refund up to 30 days before.",
-    );
-  });
-
-  it("hides empty values and owner placeholders", () => {
-    expect(publishableText("TODO(owner): cancellation policy.")).toBeNull();
-    expect(publishableText("   ")).toBeNull();
-    expect(publishableText(null)).toBeNull();
-    expect(publishableText(undefined)).toBeNull();
   });
 });

@@ -14,7 +14,7 @@ export const SITE_SETTING_DEFINITIONS: readonly SiteSettingDefinition[] = [
   {
     key: "CANCELLATION_POLICY",
     label: "Cancellation policy",
-    help: "Shown on package pages and in booking emails.",
+    help: "Not shown on the website: the cancellation policy page is edited in content/legal/cancellation.*.md.",
   },
   {
     key: "PAYMENT_INSTRUCTIONS",
